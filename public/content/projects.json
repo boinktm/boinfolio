@@ -32,7 +32,7 @@
       "Procedural",
       "Shaders"
     ],
-    "contentFile": ""
+    "contentFile": "content/posts/ocean-fog.md"
   },
   {
     "id": "sound-system",
@@ -56,16 +56,12 @@
     "slug": "luna-desktop",
     "title": "Luna Desktop",
     "category": "Web",
-    "sizeKB": 512,
+    "sizeKB": 64,
     "releaseDate": "2026-09-08",
     "iconModel": "custom",
     "iconColor": "#92e3c1",
     "summary": "A windowed desktop with draggable and resizable frames, a memory-card browser, and a docked taskbar. Keyboard window movement and responsive bounds keep every control within reach.",
-    "tags": [
-      "React",
-      "TypeScript",
-      "Interface"
-    ],
+    "tags": [],
     "contentFile": ""
   }
 ]
