@@ -43,7 +43,7 @@ export function normalizeProject(value: unknown): ProjectSaveFile | null {
   if (typeof item.modelUrl === 'string' && item.modelUrl) project.modelUrl = item.modelUrl;
   const folder = text(item.folder).replace(/\s+/g, ' ').trim().slice(0, 40);
   if (folder) project.folder = folder;
-  if (item.showModel === false) project.showModel = false;
+  if (item.showModel === true) project.showModel = true;
   if (typeof item.youtube === 'string' && /^[A-Za-z0-9_-]{11}$/.test(item.youtube)) project.youtube = item.youtube;
   return project;
 }

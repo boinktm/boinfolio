@@ -233,7 +233,7 @@ export function HudView({ projects, config, hud, resolve, loadArticle, section, 
   const centered = open && open !== 'works';
 
   return <SiteTextProvider hud={hud} edit={edit?.setText}>
-    <main className={`hud ${open ? 'has-open' : ''} ${mode === 'max' && open ? 'has-max' : ''} ${editing ? 'is-editing' : ''}`} style={fonts}>
+    <main className={`hud ${open ? `has-open on-${open}` : ''} ${mode === 'max' && open ? 'has-max' : ''} ${editing ? 'is-editing' : ''}`} style={fonts}>
       <Suspense fallback={<div className="hud-scene" />}><SpaceScene animate={animate} /></Suspense>
       <div className="hud-grid" aria-hidden="true" />
       <GraphicLayer section={open} sectionLabel={sectionInfo ? (hud.text[sectionInfo.label] ?? '').trim() || sectionInfo.id.toUpperCase() : ''} sectionIndex={SECTIONS.findIndex(item => item.id === open)} projects={ordered} />

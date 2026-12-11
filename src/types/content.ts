@@ -15,7 +15,7 @@ export interface ProjectSaveFile {
   contentFile: string;
   /** Folder the save is filed under (one of hud.json's folders). Empty or missing: the root. */
   folder?: string;
-  /** false hides the 3D viewer for this save. Missing means shown. */
+  /** true shows the 3D viewer below the article. Off unless switched on. */
   showModel?: boolean;
   /** A YouTube video id shown (and autoplayed, muted) at the top of the save. */
   youtube?: string;

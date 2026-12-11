@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { renderMarkdown } from '../../../src/content/renderMarkdown';
 import { extensionOf, parseMediaRef, youtubeEmbedUrl } from '../../../src/content/media';
 import { youtubeId } from '../../../src/content/hud';
+import { attachPostWidgets } from '../../../src/content/postWidgets';
+import { isPictureRef, MAX_CAROUSEL } from '../../../src/content/widgets';
 import { altFromRef, blockToMarkdown, fromMarkdown, isMediaBlock, makeBlock, moveBlock, toMarkdown, type Block, type BlockType, type MediaBlockType } from '../lib/blocks';
 import { CATEGORIES, modelRefOf, modelUrlFor, type Category, type ProjectSaveFile } from '../lib/content';
 import { useDnd, useDropZone, type DragPayload } from '../lib/dnd';
@@ -10,13 +12,11 @@ import type { Studio } from '../useStudio';
 import { ModelPreview } from './ModelPreview';
 
 export const BLOCK_LABEL: Record<BlockType, string> = {
-  heading: 'Heading', text: 'Text', image: 'Image', video: 'Video', audio: 'Audio', model: '3D model', youtube: 'YouTube',
+  heading: 'Heading', text: 'Text', image: 'Image', video: 'Video', audio: 'Audio', model: '3D model', youtube: 'YouTube', carousel: 'Carousel', compare: 'Before / after',
 };
-export const BLOCK_ICON: Record<BlockType, string> = { heading: 'H', text: '¶', image: '▣', video: '▶', audio: '♪', model: '◈', youtube: '▷' };
+export const BLOCK_ICON: Record<BlockType, string> = { heading: 'H', text: '¶', image: '▣', video: '▶', audio: '♪', model: '◈', youtube: '▷', carousel: '⇆', compare: '◧' };
 const KIND_TO_BLOCK: Record<string, MediaBlockType> = { image: 'image', video: 'video', audio: 'audio', model: 'model' };
 
-const codeName = (title: string, index: number) =>
-  `PROJ_${String(index + 1).padStart(2, '0')}_${title.toUpperCase().replace(/['’]/g, '').replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
 
 /** A textarea that grows with its content. */
 function GrowingText(props: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string; textRef?: React.Ref<HTMLTextAreaElement> }) {
@@ -161,7 +161,7 @@ export function Composer({ studio, save, index, total, onPick, onApi }: {
             </select>
           </label>
           <span className="sticker tone-bone">{String(index + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}</span>
-          {model && save.showModel !== false && <span className="sticker tone-magenta">3D</span>}
+          {save.showModel && <span className="sticker tone-magenta">3D</span>}
           <label className="sticker tone-signal sticker-select" title="Folder on the site">
             <select value={save.folder ?? ''} aria-label="Folder" onChange={event => studio.placeSave(save.id, event.target.value || null, Number.MAX_SAFE_INTEGER)}>
               <option value="">NO FOLDER</option>
@@ -170,36 +170,15 @@ export function Composer({ studio, save, index, total, onPick, onApi }: {
           </label>
         </div>
 
-        <h3 className="code-name" title="Generated from the title, as the site shows it">{codeName(save.title || 'UNTITLED', index)}</h3>
+        <input className="code-name title-input" value={save.title} placeholder="Save name" aria-label="Save name" title="The save's name, shown on the site exactly as typed"
+          onChange={event => updateSave(save.id, { title: event.target.value })} />
         <p className="works-meta">TYPE: <b>{save.category.toUpperCase()}</b> // YEAR:{' '}
           <input className="inline-date" type="date" value={save.releaseDate} onChange={event => updateSave(save.id, { releaseDate: event.target.value })} aria-label="Release date" />
           {' '}// STATUS: <b>DEPLOYED</b></p>
-        <input className="works-title edit" value={save.title} placeholder="PROJECT TITLE" aria-label="Title"
-          onChange={event => updateSave(save.id, { title: event.target.value })} />
         <GrowingText className="works-summary edit" value={save.summary} placeholder="One or two lines that sum the project up." aria-label="Summary"
           onChange={event => updateSave(save.id, { summary: event.target.value })} />
 
         <FeaturedVideo value={save.youtube ?? ''} onChange={id => updateSave(save.id, { youtube: id || undefined })} />
-
-        <label className="switch-row" title="Hide or show the 3D viewer for this save on the site">
-          <input type="checkbox" checked={save.showModel !== false} onChange={event => updateSave(save.id, { showModel: event.target.checked ? undefined : false })} />
-          <span className="switch" aria-hidden="true" />
-          <span>3D viewer on the site: <b>{save.showModel !== false ? 'SHOWN' : 'HIDDEN'}</b></span>
-        </label>
-
-        <div className={`hero-slot ${dnd.over?.zone === `model:${save.id}` ? 'is-over' : ''} ${save.showModel === false ? 'is-off' : ''}`} data-drop-zone={`model:${save.id}`} data-drop-accepts="media files" data-drop-media="model">
-          {model && modelUrl
-            ? <ModelPreview url={modelUrl} ext={extensionOf(refName(model)) || 'glb'} color={color} shape={save.iconModel} />
-            : <div className="hero-empty">
-              <ModelPreview url="" ext="glb" color={color} shape={save.iconModel} />
-              <div className="hero-empty-note"><b>WORKS VIEWER // PLACEHOLDER SHAPE</b><span>Drop a .glb, .gltf, .obj, .fbx or .stl here to show your own model.</span></div>
-            </div>}
-          <div className="hero-actions">
-            <button type="button" className="chip-button" onClick={() => onPick('model', ref => updateSave(save.id, { modelUrl: modelUrlFor(ref) }))}>{model ? 'Change model' : 'Choose model'}</button>
-            {model && <button type="button" className="chip-button" onClick={() => updateSave(save.id, { modelUrl: undefined })}>Remove</button>}
-            {model && <span className="hero-file">{parseMediaRef(model)?.source === 'drive' ? 'DRIVE' : 'SITE FOLDER'} // {refName(model)}</span>}
-          </div>
-        </div>
 
         <ul className="works-tags tag-editor">
           {save.tags.map(tag => <li key={tag}>{tag}<button type="button" aria-label={`Remove tag ${tag}`} onClick={() => updateSave(save.id, { tags: save.tags.filter(item => item !== tag) })}>✕</button></li>)}
@@ -238,6 +217,29 @@ export function Composer({ studio, save, index, total, onPick, onApi }: {
         </div>
 
         <Palette onAdd={type => insertBlocks([makeBlock(type)])} onDragStart={(event, type) => dnd.begin(event, { kind: 'new-block', type, label: `${BLOCK_ICON[type]} ${BLOCK_LABEL[type]}` })} />
+
+        <div className="model-section">
+        <label className="switch-row" title="Show a 3D viewer for this save, below the article">
+          <input type="checkbox" checked={Boolean(save.showModel)} onChange={event => updateSave(save.id, { showModel: event.target.checked || undefined })} />
+          <span className="switch" aria-hidden="true" />
+          <span>3D viewer below the article: <b>{save.showModel ? 'ON' : 'OFF'}</b></span>
+        </label>
+
+        {save.showModel && <div className={`hero-slot ${dnd.over?.zone === `model:${save.id}` ? 'is-over' : ''}`} data-drop-zone={`model:${save.id}`} data-drop-accepts="media files" data-drop-media="model">
+          {model && modelUrl
+            ? <ModelPreview url={modelUrl} ext={extensionOf(refName(model)) || 'glb'} color={color} shape={save.iconModel} />
+            : <div className="hero-empty">
+              <ModelPreview url="" ext="glb" color={color} shape={save.iconModel} />
+              <div className="hero-empty-note"><b>WORKS VIEWER // PLACEHOLDER SHAPE</b><span>Drop a .glb, .gltf, .obj, .fbx or .stl here to show your own model.</span></div>
+            </div>}
+          <div className="hero-actions">
+            <button type="button" className="chip-button" onClick={() => onPick('model', ref => updateSave(save.id, { modelUrl: modelUrlFor(ref) }))}>{model ? 'Change model' : 'Choose model'}</button>
+            {model && <button type="button" className="chip-button" onClick={() => updateSave(save.id, { modelUrl: undefined })}>Remove</button>}
+            {model && <span className="hero-file">{parseMediaRef(model)?.source === 'drive' ? 'DRIVE' : 'SITE FOLDER'} // {refName(model)}</span>}
+          </div>
+        </div>}
+
+        </div>
 
         <footer className="micro"><span>SIZE {save.sizeKB}KB<br />REL {save.releaseDate}</span><span>FILE {save.contentFile || 'none yet'}<br />{blocks.length} BLOCKS</span></footer>
       </article>
@@ -281,7 +283,8 @@ function BlockRow({ block, position, count, studio, color, focused, lifted, drop
     onReplace(type === 'heading' ? { id: block.id, type, level, text: block.text.replace(/\n+/g, ' ') } : { id: block.id, type, text: block.text });
   };
 
-  return <div className={`block-row type-${block.type} ${lifted ? 'is-lifted' : ''} ${focused ? 'is-focused' : ''}`} data-drop-index={position}>
+  const off = (block.type === 'carousel' || block.type === 'compare') && block.hidden;
+  return <div className={`block-row type-${block.type} ${lifted ? 'is-lifted' : ''} ${focused ? 'is-focused' : ''} ${off ? 'is-off' : ''}`} data-drop-index={position}>
     {dropBefore && <div className="drop-line" aria-hidden="true" />}
     <button type="button" className="drag-handle" aria-label={`Drag ${BLOCK_LABEL[block.type]} block to move it`} title="Hold and drag to move this block" onPointerDown={onDragStart}>
       <span className="grip" aria-hidden="true">⠿</span>
@@ -303,6 +306,8 @@ function BlockRow({ block, position, count, studio, color, focused, lifted, drop
           dangerouslySetInnerHTML={{ __html: renderMarkdown(blockToMarkdown(block), { resolve: ref => studio.previewUrl(ref) }) }} />)}
 
       {block.type === 'youtube' && <YouTubeBody block={block} onChange={onChange} />}
+      {block.type === 'carousel' && <CarouselBody block={block} studio={studio} onChange={onChange} onPick={onPick} />}
+      {block.type === 'compare' && <CompareBody block={block} studio={studio} onChange={onChange} onPick={onPick} />}
       {isMediaBlock(block) && <MediaBody block={block} studio={studio} color={color} onChange={onChange} onPick={onPick} />}
     </div>
     <div className="block-tools">
@@ -406,4 +411,104 @@ function YouTubeBody({ block, onChange }: { block: Extract<Block, { type: 'youtu
 
 function Missing({ name }: { name: string }) {
   return <div className="media-missing">MISSING // {name || 'unknown file'}<small>Not in the site folder or the Drive library.</small></div>;
+}
+
+/** The site's own markup for a widget, live (buttons and slider work), for the editor. */
+function WidgetPreview({ markdown, studio }: { markdown: string; studio: Studio }) {
+  const html = renderMarkdown(markdown, { resolve: ref => studio.previewUrl(ref) });
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useEffect(() => attachPostWidgets(host), [host, html]);
+  return html ? <div className="widget-preview works-post" ref={setHost} dangerouslySetInnerHTML={{ __html: html }} /> : null;
+}
+
+function ShowSwitch({ hidden, onChange, what }: { hidden: boolean; onChange: (hidden: boolean) => void; what: string }) {
+  return <label className="switch-row" title={`Show or hide this ${what} on the site without deleting it`}>
+    <input type="checkbox" checked={!hidden} onChange={event => onChange(!event.target.checked)} />
+    <span className="switch" aria-hidden="true" />
+    <span>{what} on the site: <b>{hidden ? 'HIDDEN' : 'SHOWN'}</b></span>
+  </label>;
+}
+
+const pictureRefs = (refs: string[]) => refs.filter(isPictureRef);
+
+function CarouselBody({ block, studio, onChange, onPick }: {
+  block: Extract<Block, { type: 'carousel' }>; studio: Studio;
+  onChange: (change: Partial<Block>) => void;
+  onPick: (kind: MediaBlockType, done: (ref: string) => void) => void;
+}) {
+  const dnd = useDnd();
+  const zone = `slot:${block.id}`;
+  const add = (refs: string[]) => onChange({ refs: [...block.refs, ...pictureRefs(refs)].slice(0, MAX_CAROUSEL) });
+  useDropZone(zone, (payload: DragPayload) => {
+    if (payload.kind === 'media') add([payload.ref]);
+    else if (payload.kind === 'files') void studio.importMedia(payload.files).then(refs => add(refs.filter(ref => mediaKind(refName(ref)) === 'image')));
+  });
+  const move = (from: number, offset: number) => {
+    const to = from + offset;
+    if (to < 0 || to >= block.refs.length) return;
+    const refs = [...block.refs];
+    [refs[from], refs[to]] = [refs[to]!, refs[from]!];
+    onChange({ refs });
+  };
+  return <div className="widget-body">
+    <ShowSwitch hidden={block.hidden} onChange={hidden => onChange({ hidden })} what="Carousel" />
+    {block.refs.length > 0 && <WidgetPreview markdown={blockToMarkdown({ ...block, hidden: false })} studio={studio} />}
+    <div className={`thumb-strip ${dnd.over?.zone === zone ? 'is-over' : ''}`} data-drop-zone={zone} data-drop-accepts="media files" data-drop-media="image">
+      {block.refs.map((ref, index) => {
+        const url = studio.previewUrl(ref);
+        return <figure className="thumb" key={`${ref}-${index}`}>
+          {url ? <img src={url} alt="" draggable={false} /> : <span className="thumb-missing">MISSING</span>}
+          <figcaption>
+            <b>{index + 1}</b>
+            <button type="button" title="Earlier" disabled={index === 0} onClick={() => move(index, -1)}>◀</button>
+            <button type="button" title="Later" disabled={index === block.refs.length - 1} onClick={() => move(index, 1)}>▶</button>
+            <button type="button" title="Remove from the carousel" className="danger" onClick={() => onChange({ refs: block.refs.filter((_, i) => i !== index) })}>✕</button>
+          </figcaption>
+        </figure>;
+      })}
+      {block.refs.length < MAX_CAROUSEL && <button type="button" className="thumb-add" onClick={() => onPick('image', ref => add([ref]))}>
+        <span>＋ Add picture</span><small>or drop pictures here</small>
+      </button>}
+    </div>
+  </div>;
+}
+
+function CompareSide({ blockId, side, refValue, label, studio, onSet, onLabel, onPick }: {
+  blockId: string; side: 'before' | 'after'; refValue: string; label: string; studio: Studio;
+  onSet: (ref: string) => void; onLabel: (label: string) => void;
+  onPick: (kind: MediaBlockType, done: (ref: string) => void) => void;
+}) {
+  const dnd = useDnd();
+  const zone = `slot:${blockId}:${side}`;
+  useDropZone(zone, (payload: DragPayload) => {
+    if (payload.kind === 'media' && isPictureRef(payload.ref)) onSet(payload.ref);
+    else if (payload.kind === 'files') void studio.importMedia(payload.files).then(refs => { const ref = refs.find(item => mediaKind(refName(item)) === 'image'); if (ref) onSet(ref); });
+  });
+  const url = refValue ? studio.previewUrl(refValue) : null;
+  return <div className={`compare-side media-slot ${dnd.over?.zone === zone ? 'is-over' : ''} ${refValue ? 'is-filled' : ''}`} data-drop-zone={zone} data-drop-accepts="media files" data-drop-media="image">
+    <span className="field-label">{side === 'before' ? 'BEFORE' : 'AFTER'}</span>
+    {refValue ? (url ? <img src={url} alt="" draggable={false} /> : <Missing name={refName(refValue)} />) : <span>Drop a picture here</span>}
+    <button type="button" className="chip-button" onClick={() => onPick('image', onSet)}>{refValue ? 'Replace' : 'Choose…'}</button>
+    <input className="alt-input" value={label} maxLength={40} placeholder={`Label (default: ${side.toUpperCase()})`} aria-label={`${side} label`} onChange={event => onLabel(event.target.value)} />
+  </div>;
+}
+
+function CompareBody({ block, studio, onChange, onPick }: {
+  block: Extract<Block, { type: 'compare' }>; studio: Studio;
+  onChange: (change: Partial<Block>) => void;
+  onPick: (kind: MediaBlockType, done: (ref: string) => void) => void;
+}) {
+  const ready = isPictureRef(block.before) && isPictureRef(block.after);
+  return <div className="widget-body">
+    <ShowSwitch hidden={block.hidden} onChange={hidden => onChange({ hidden })} what="Before / after slider" />
+    {ready && <WidgetPreview markdown={blockToMarkdown({ ...block, hidden: false })} studio={studio} />}
+    <div className="compare-sides">
+      <CompareSide blockId={block.id} side="before" refValue={block.before} label={block.beforeLabel} studio={studio} onPick={onPick}
+        onSet={ref => onChange({ before: ref })} onLabel={beforeLabel => onChange({ beforeLabel })} />
+      <CompareSide blockId={block.id} side="after" refValue={block.after} label={block.afterLabel} studio={studio} onPick={onPick}
+        onSet={ref => onChange({ after: ref })} onLabel={afterLabel => onChange({ afterLabel })} />
+    </div>
+    <label className="range-row">Slider starts at <input type="range" min={0} max={100} value={block.start} onChange={event => onChange({ start: Number(event.target.value) })} /> <b>{block.start}%</b></label>
+    {!ready && <small className="hint-text">Add both pictures to show the slider on the site.</small>}
+  </div>;
 }

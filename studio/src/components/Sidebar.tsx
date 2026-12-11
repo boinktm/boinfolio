@@ -138,7 +138,7 @@ function SaveRow({ save, index, status, selected, first, last, lifted, dropBefor
       <span className="save-chip" style={{ '--chip': save.iconColor } as React.CSSProperties} aria-hidden="true" />
       <span className="save-text">
         <strong>{save.title || 'Untitled save'}</strong>
-        <small>{save.category} · {number.format(save.sizeKB)} KB{save.showModel === false ? ' · 3D off' : ''}</small>
+        <small>{save.category} · {number.format(save.sizeKB)} KB{save.showModel ? ' · 3D' : ''}</small>
       </span>
       {status && <span className={`badge ${status}`} title={LABEL[status]}>{LABEL[status]}</span>}
     </button>

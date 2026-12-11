@@ -1,4 +1,5 @@
 import { extensionOf, parseMediaRef, resolveMediaUrl, withBaseUrl, youtubeEmbedUrl } from './media';
+import { parseWidgetLine, widgetHtml } from './widgets';
 
 export { withBaseUrl };
 
@@ -13,6 +14,8 @@ export { withBaseUrl };
  *   <model src="ref"></model>            an orbitable 3D viewer, on its own line
  *   <youtube id="VIDEO_ID"></youtube>     an inline YouTube player (autoplays muted;
  *                                        add autoplay="0" to wait for a click)
+ *   <carousel src="ref ref ref"></carousel>          a picture carousel (see widgets.ts)
+ *   <compare before="ref" after="ref"></compare>     a before/after slider
  *
  * `ref` is a media reference (see media.ts): /content/media/<name> or
  * drive:<id>/<name>. Everything else is escaped and shown as text.
@@ -79,6 +82,8 @@ export function renderMarkdown(markdown: string, options: RenderOptions = {}): s
   for (const line of markdown.replace(/\r\n/g, '\n').split('\n')) {
     const video = YOUTUBE.exec(line.trim());
     if (video?.[1]) { flush(); html.push(youtubeHtml(video[1], (options.autoplay ?? true) && video[2] !== '0')); continue; }
+    const widget = parseWidgetLine(line);
+    if (widget) { flush(); html.push(widgetHtml(widget, resolve)); continue; }
     const media = BLOCK.exec(line.trim());
     if (media?.[1] && media[2]) {
       const rendered = block(media[1].toLowerCase(), media[2], resolve);

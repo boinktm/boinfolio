@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { ProjectSaveFile } from '../types/content';
 import { renderMarkdown } from '../content/renderMarkdown';
+import { attachPostWidgets } from '../content/postWidgets';
 import { youtubeEmbedUrl, type SiteConfig } from '../content/media';
 import { groupByFolder } from '../content/hud';
 import { ModelViewer, OrbitViewer } from './ModelViewer';
@@ -11,8 +12,8 @@ import { Txt, useText } from './SiteText';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-export const codeName = (project: ProjectSaveFile, index: number) =>
-  `PROJ_${String(index + 1).padStart(2, '0')}_${project.title.toUpperCase().replace(/['’]/g, '').replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+/** A save's name on the site: exactly the title it was given. */
+export const codeName = (project: ProjectSaveFile) => project.title.trim() || 'Untitled';
 
 /** A save's featured YouTube video. Autoplays muted on the site; never in the editor. */
 export function YouTubeHero({ id, autoplay }: { id: string; autoplay: boolean }) {
@@ -78,7 +79,8 @@ export function WorksPanel({ projects, folders, animate, config, resolve, loadAr
     return () => controller.abort();
   }, [project, edit, loadArticle, resolve]);
 
-  const lines = useMemo(() => ordered.map(codeName), [ordered]);
+  const lines = useMemo(() => ordered.map(item => codeName(item)), [ordered]);
+  useEffect(() => attachPostWidgets(postHost), [postHost, post]);
 
   function pick(index: number) {
     const id = ordered[index]?.id;
@@ -156,16 +158,15 @@ export function WorksPanel({ projects, folders, animate, config, resolve, loadAr
       ? <article className="works-detail is-editor" key={`edit-${project.id}`}>{edit.renderDetail(project, selected, ordered.length)}</article>
       : <article className="works-detail" key={project.id}>
       <i className="corner tl" /><i className="corner tr" /><i className="corner bl" /><i className="corner br" />
-      <div className="detail-stickers" aria-hidden="true"><Sticker tone="acid">{project.category.toUpperCase()}</Sticker><Sticker tone="bone">{String(selected + 1).padStart(2, '0')}/{String(ordered.length).padStart(2, '0')}</Sticker>{project.folder && <Sticker tone="signal">{project.folder.toUpperCase()}</Sticker>}{project.modelUrl && project.showModel !== false && <Sticker tone="magenta">3D</Sticker>}<Barcode value={project.id} /></div>
+      <div className="detail-stickers" aria-hidden="true"><Sticker tone="acid">{project.category.toUpperCase()}</Sticker><Sticker tone="bone">{String(selected + 1).padStart(2, '0')}/{String(ordered.length).padStart(2, '0')}</Sticker>{project.folder && <Sticker tone="signal">{project.folder.toUpperCase()}</Sticker>}{project.showModel && <Sticker tone="magenta">3D</Sticker>}<Barcode value={project.id} /></div>
       <h3 className="glitch" data-text={lines[selected]}>{lines[selected]}</h3>
       <p className="works-meta">TYPE: <b>{project.category.toUpperCase()}</b> // YEAR: <b>{project.releaseDate.slice(0, 4)}</b> // STATUS: <b><Txt k="works.status" /></b></p>
-      <p className="works-title">{project.title}</p>
       <p className="works-summary">{project.summary}</p>
       {project.youtube && <YouTubeHero id={project.youtube} autoplay />}
-      {project.showModel !== false && <ModelViewer project={project} animate={animate} config={config} resolve={resolve} />}
       <ul className="works-tags">{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
       {post && <div className="works-post" ref={setPostHost} dangerouslySetInnerHTML={{ __html: post }} />}
       {post && <InlineModels host={postHost} html={post} color={project.iconColor || '#c8ff2e'} animate={animate} />}
+      {project.showModel && <ModelViewer project={project} animate={animate} config={config} resolve={resolve} />}
       <footer className="micro"><span>SIZE {project.sizeKB}KB<br />REL {project.releaseDate}</span><span>CHK {project.id.length.toString(16).toUpperCase()}F2<br />SECTOR {String(selected + 1).padStart(3, '0')}</span></footer>
     </article>}
   </div>;

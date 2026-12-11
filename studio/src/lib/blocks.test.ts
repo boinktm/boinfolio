@@ -84,3 +84,19 @@ describe('youtube blocks', () => {
     expect(toMarkdown([makeBlock('youtube', 'https://youtu.be/dQw4w9WgXcQ')])).toBe('<youtube id="dQw4w9WgXcQ"></youtube>\n');
   });
 });
+
+describe('carousel and before/after blocks', () => {
+  const A = '/content/media/a.png';
+  const B = '/content/media/b.png';
+  it('round-trip through the editor', () => {
+    const md = `Intro\n\n<carousel src="${A} ${B}"></carousel>\n\n<compare before="${A}" after="${B}" start="25" hidden="1"></compare>\n`;
+    const blocks = fromMarkdown(md);
+    expect(blocks.map(block => block.type)).toEqual(['text', 'carousel', 'compare']);
+    expect(blocks[2]).toMatchObject({ type: 'compare', start: 25, hidden: true });
+    expect(toMarkdown(blocks)).toBe(md);
+  });
+  it('leaves unfinished ones out of the article', () => {
+    expect(toMarkdown([makeBlock('carousel'), makeBlock('compare', A)])).toBe('');
+    expect(toMarkdown([makeBlock('carousel', A)])).toBe(`<carousel src="${A}"></carousel>\n`);
+  });
+});

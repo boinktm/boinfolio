@@ -1,0 +1,29 @@
+/* Article picture widgets: carousel and before/after slider. Shared by the site and the Studio. */
+
+.post-carousel { position: relative; margin: 14px 0; border: 1px solid rgba(120, 180, 255, .35); background: rgba(4, 10, 22, .65); }
+.post-carousel::before, .post-compare::before { content: ''; position: absolute; left: -1px; top: -1px; width: 14px; height: 14px; border-left: 2px solid var(--acid, #c8ff2e); border-top: 2px solid var(--acid, #c8ff2e); z-index: 3; pointer-events: none; }
+.pc-frame { display: grid; }
+.pc-slide { grid-area: 1 / 1; margin: 0; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s .25s; }
+.pc-slide.is-on { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+.pc-slide img { display: block; width: 100%; max-height: 70vh; object-fit: contain; }
+.pc-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 38px; height: 52px; border: 1px solid rgba(200, 255, 46, .55); background: rgba(5, 8, 14, .72); color: var(--acid, #c8ff2e); font: 26px/1 var(--hud-wide, sans-serif); cursor: pointer; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.pc-nav:hover, .pc-nav:focus-visible { background: var(--acid, #c8ff2e); color: #050505; outline: none; }
+.pc-prev { left: 8px; }
+.pc-next { right: 8px; }
+.pc-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; border-top: 1px solid rgba(120, 180, 255, .25); font: 11px var(--hud-mono, monospace); color: #a9d6ff; letter-spacing: .08em; }
+.pc-dots { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.pc-dot { width: 14px; height: 6px; padding: 0; border: 1px solid rgba(200, 255, 46, .55); background: transparent; cursor: pointer; }
+.pc-dot.is-on { background: var(--acid, #c8ff2e); }
+.pc-dot:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+
+.post-compare { --pos: 50%; position: relative; margin: 14px 0; border: 1px solid rgba(120, 180, 255, .35); overflow: hidden; user-select: none; touch-action: pan-y; background: #000; }
+.cmp-after { display: block; width: 100%; max-height: 70vh; object-fit: contain; }
+.cmp-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp-before img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cmp-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--acid, #c8ff2e); box-shadow: 0 0 12px rgba(200, 255, 46, .6); pointer-events: none; z-index: 2; }
+.cmp-handle::after { content: '◀ ▶'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 6px 7px; background: var(--acid, #c8ff2e); color: #050505; font: 10px/1 var(--hud-wide, sans-serif); white-space: nowrap; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); }
+.cmp-label { position: absolute; top: 8px; z-index: 2; padding: 3px 7px 2px; font: 9px/1.2 var(--hud-wide, sans-serif); letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
+.cmp-label.is-before { left: 8px; background: var(--bone, #e8ebe4); color: #050505; }
+.cmp-label.is-after { right: 8px; background: var(--acid, #c8ff2e); color: #050505; }
+.cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 3; }
+.post-compare:focus-within .cmp-handle { box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(200, 255, 46, .6); }

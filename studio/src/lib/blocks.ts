@@ -5,9 +5,10 @@
  */
 import { ANY_REF, parseMediaRef } from '../../../src/content/media';
 import { youtubeId } from '../../../src/content/hud';
+import { isPictureRef, parseWidgetLine, widgetLine } from '../../../src/content/widgets';
 
 export type MediaBlockType = 'image' | 'video' | 'audio' | 'model';
-export type BlockType = 'heading' | 'text' | MediaBlockType | 'youtube';
+export type BlockType = 'heading' | 'text' | MediaBlockType | 'youtube' | 'carousel' | 'compare';
 
 export type Block =
   | { id: string; type: 'heading'; level: 1 | 2 | 3; text: string }
@@ -15,7 +16,11 @@ export type Block =
   | { id: string; type: 'image'; src: string; alt: string }
   | { id: string; type: 'video' | 'audio' | 'model'; src: string }
   /** An inline YouTube player; autoplay starts it muted when the page opens. */
-  | { id: string; type: 'youtube'; videoId: string; autoplay: boolean };
+  | { id: string; type: 'youtube'; videoId: string; autoplay: boolean }
+  /** Pictures shown one at a time with back/forward buttons. hidden keeps it off the site. */
+  | { id: string; type: 'carousel'; refs: string[]; hidden: boolean }
+  /** Two pictures on top of each other with a slider that reveals one or the other. */
+  | { id: string; type: 'compare'; before: string; after: string; start: number; beforeLabel: string; afterLabel: string; hidden: boolean };
 
 export const MEDIA_BLOCKS: readonly MediaBlockType[] = ['image', 'video', 'audio', 'model'];
 export const isMediaBlock = (block: Block): block is Extract<Block, { src: string }> => MEDIA_BLOCKS.includes(block.type as MediaBlockType);
@@ -40,6 +45,13 @@ export function fromMarkdown(markdown: string): Block[] {
     paragraph = [];
   };
   for (const line of markdown.replace(/\r\n/g, '\n').split('\n')) {
+    const widget = parseWidgetLine(line);
+    if (widget) {
+      flush();
+      if (widget.kind === 'carousel') blocks.push({ id: blockId(), type: 'carousel', refs: widget.refs, hidden: widget.hidden });
+      else blocks.push({ id: blockId(), type: 'compare', before: widget.before, after: widget.after, start: widget.start, beforeLabel: widget.beforeLabel, afterLabel: widget.afterLabel, hidden: widget.hidden });
+      continue;
+    }
     const video = YOUTUBE_LINE.exec(line.trim());
     if (video?.[1]) {
       flush();
@@ -75,17 +87,29 @@ export function blockToMarkdown(block: Block): string {
     case 'audio': return `<audio src="${block.src}" controls></audio>`;
     case 'model': return `<model src="${block.src}"></model>`;
     case 'youtube': return `<youtube id="${block.videoId}"${block.autoplay ? '' : ' autoplay="0"'}></youtube>`;
+    case 'carousel': return widgetLine({ kind: 'carousel', refs: block.refs, hidden: block.hidden });
+    case 'compare': return widgetLine({ kind: 'compare', before: block.before, after: block.after, start: block.start, beforeLabel: block.beforeLabel, afterLabel: block.afterLabel, hidden: block.hidden });
   }
 }
 
 export function toMarkdown(blocks: readonly Block[]): string {
   const parts = blocks
     // Empty placeholders stay in the editor but are not written to the article.
-    .filter(block => (block.type === 'youtube' ? Boolean(youtubeId(block.videoId))
-      : isMediaBlock(block) ? Boolean(parseMediaRef(block.src)) : block.text.trim() !== ''))
+    .filter(block => isComplete(block))
     .map(blockToMarkdown)
     .filter(Boolean);
   return parts.length ? `${parts.join('\n\n')}\n` : '';
+}
+
+/** Whether a block has enough in it to be written to the article. */
+export function isComplete(block: Block): boolean {
+  switch (block.type) {
+    case 'youtube': return Boolean(youtubeId(block.videoId));
+    case 'carousel': return block.refs.some(isPictureRef);
+    case 'compare': return isPictureRef(block.before) && isPictureRef(block.after);
+    case 'heading': case 'text': return block.text.trim() !== '';
+    default: return Boolean(parseMediaRef(block.src));
+  }
 }
 
 /** A fresh block of a type, optionally holding a media reference. */
@@ -94,6 +118,8 @@ export function makeBlock(type: BlockType, src = ''): Block {
   if (type === 'heading') return { id, type, level: 2, text: '' };
   if (type === 'text') return { id, type, text: '' };
   if (type === 'youtube') return { id, type, videoId: youtubeId(src) ?? '', autoplay: true };
+  if (type === 'carousel') return { id, type, refs: src ? [src] : [], hidden: false };
+  if (type === 'compare') return { id, type, before: src, after: '', start: 50, beforeLabel: '', afterLabel: '', hidden: false };
   if (type === 'image') return { id, type, src, alt: altFromRef(src) };
   return { id, type, src };
 }

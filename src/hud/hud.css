@@ -320,7 +320,6 @@
 .viewer-tools button:hover, .viewer-tools button[aria-pressed=true] { background: var(--acid); color: #050505; border-color: var(--acid); }
 .viewer-loading { font: 10px var(--hud-wide); letter-spacing: .2em; color: var(--acid); white-space: nowrap; background: rgba(5, 6, 8, .8); padding: 6px 10px; }
 
-@container site (max-width: 1700px) { .hud.has-open .big-index { display: none; } }
 @container site (max-width: 1100px) { .big-index, .sticker-cluster, .edge-label, .ticker { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ticker-track, .glitch, .glitch::before, .glitch::after, .big-index { animation: none; } }
 
@@ -515,3 +514,19 @@ input.wip-title, textarea.wip-note { display: block; width: 100%; background: tr
 .edit-fields label { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; font-size: 12px; }
 .edit-fields label > span:first-child { font: 8px/2 var(--hud-wide); letter-spacing: .16em; color: var(--acid); }
 .edit-fields .txt-edit { display: block; min-height: 1.6em; border: 1px dashed rgba(140, 170, 215, .3); padding: 2px 6px; color: #e3ebf6; }
+
+/* Pass 5: the big section number sizes itself to the gap beside the open window
+   (--num-ratio is the number's width per unit of font size, measured in GraphicLayer). */
+.hud.on-works { --stage-w: min(2100px, 94cqw, max(860px, 64cqw)); }
+.hud.on-about, .hud.on-inquiry { --stage-w: min(900px, 92cqw); }
+.hud.on-progress { --stage-w: min(1240px, 94cqw); }
+.hud.has-open { --num-gap: calc((100cqw - var(--stage-w, 900px)) / 2 - 1.5cqw - 20px); }
+.hud.has-open .big-index { max-width: var(--num-gap); }
+.hud.has-open .big-num { font-size: max(40px, min(11cqw, 300px, calc(var(--num-gap) / var(--num-ratio, 2.2)))); }
+.hud.has-open .big-caption { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+.hud.has-open .big-caption .sticker { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* Below these widths the gap is too small for a readable number. */
+@container site (max-width: 1210px) { .hud.on-works .big-index { display: none; } }
+@container site (max-width: 1290px) { .hud.on-about .big-index, .hud.on-inquiry .big-index { display: none; } }
+@container site (max-width: 1640px) { .hud.on-progress .big-index { display: none; } }
+.hud.has-max .big-index { display: none; }

@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 // The site's own renderer, so this preview shows exactly what the live site will.
 import { renderMarkdown } from '../../../src/content/renderMarkdown';
+import { attachPostWidgets } from '../../../src/content/postWidgets';
 import type { ProjectSaveFile } from '../lib/content';
 
 const number = new Intl.NumberFormat('en-US');
@@ -13,6 +14,8 @@ export function Preview({ save, markdown, resolve }: {
   resolve: (ref: string) => string | null;
 }) {
   const html = useMemo(() => renderMarkdown(markdown, { resolve }), [markdown, resolve]);
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useEffect(() => attachPostWidgets(host), [host, html]);
 
   return <article className="preview-card">
     <span className="eyebrow">{save.category} / SYSTEM SAVE</span>
@@ -25,7 +28,7 @@ export function Preview({ save, markdown, resolve }: {
       <div><dt>Icon</dt><dd>{save.iconModel}</dd></div>
     </dl>
     {markdown.trim()
-      ? <div className="preview-article" dangerouslySetInnerHTML={{ __html: html }} />
+      ? <div className="preview-article" ref={setHost} dangerouslySetInnerHTML={{ __html: html }} />
       : <p className="preview-empty">No article yet. Start writing on the left.</p>}
   </article>;
 }

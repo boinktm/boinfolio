@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ProjectSaveFile } from '../types/content';
 import { Txt, useText } from './SiteText';
 
@@ -21,9 +21,34 @@ export function Sticker({ children, tone = 'acid', className = '' }: { children:
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/**
+ * Measure how wide the big number is per unit of font size, so the CSS can fit
+ * it into the gap beside the open window whatever font is chosen. Re-measures
+ * when the number's size changes (a font loading or being switched).
+ */
+function useNumberFit() {
+  const observer = useRef<ResizeObserver | null>(null);
+  useEffect(() => () => observer.current?.disconnect(), []);
+  return useCallback((element: HTMLSpanElement | null) => {
+    observer.current?.disconnect();
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const size = parseFloat(getComputedStyle(element).fontSize);
+      const width = element.offsetWidth; // layout size, unaffected by any scaling of the page
+      if (!size || !width) return;
+      const ratio = (width / size).toFixed(3);
+      if (element.style.getPropertyValue('--num-ratio') !== ratio) element.style.setProperty('--num-ratio', ratio);
+    };
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(element);
+    measure();
+  }, []);
+}
+
 export function GraphicLayer({ section, sectionLabel, sectionIndex, projects }: { section: string | null; sectionLabel: string; sectionIndex: number; projects: ProjectSaveFile[] }) {
   const { t } = useText();
-  const ticker = [`${t('brand.name')} ${t('brand.suffix')}`, t('brand.tagline'), ...projects.map((project, index) => `PROJ_${pad(index + 1)} ${project.title.toUpperCase()}`), t('ticker.extra')].join('   ///   ');
+  const fitNumber = useNumberFit();
+  const ticker = [`${t('brand.name')} ${t('brand.suffix')}`, t('brand.tagline'), ...projects.map(project => project.title.trim()).filter(Boolean), t('ticker.extra')].join('   ///   ');
   return <div className="graphic-layer" aria-hidden="true">
     <div className="halftone ht-a" /><div className="halftone ht-b" />
     {(['tl', 'tr', 'bl', 'br'] as const).map(corner => <svg key={corner} className={`reg-mark ${corner}`} viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" /><path d="M12 0v24M0 12h24" /></svg>)}
@@ -32,7 +57,7 @@ export function GraphicLayer({ section, sectionLabel, sectionIndex, projects }: 
     <div className="edge-label right"><Txt k="edge.right1" /><i /><Txt k="edge.right2" /><Barcode value="edge-right" height={14} /></div>
 
     <div className={`big-index ${section ? 'is-on' : ''}`} key={section ?? 'idle'}>
-      <span className="big-num">{section ? pad(sectionIndex + 1) : '00'}</span>
+      <span className="big-num" ref={fitNumber}>{section ? pad(sectionIndex + 1) : '00'}</span>
       <span className="big-caption"><Sticker tone={section ? 'acid' : 'bone'}>{section ? `${t('nav.section')} // ${sectionLabel}` : t('nav.standby')}</Sticker><Barcode value={section ?? 'idle'} /></span>
     </div>
 
