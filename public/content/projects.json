@@ -17,5 +17,33 @@
     ],
     "contentFile": "content/posts/seven-towers.md",
     "folder": "Visualizers and Music Videos"
+  },
+  {
+    "id": "call-of-duty-they-forgot-prices-pickles",
+    "slug": "call-of-duty-they-forgot-prices-pickles",
+    "title": "Call of Duty - They Forgot Price's Pickles",
+    "category": "3D Art",
+    "sizeKB": 608,
+    "releaseDate": "2026-12-11",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "3D Piece - Price, Car, Walls, Signs, Trash, Rain, Rigging, Posing and Lighting in Blender 5.2 - Enhanced Via ComfyUI via Masking.",
+    "tags": [],
+    "contentFile": "content/posts/call-of-duty-they-forgot-prices-pickles.md",
+    "folder": "Artworks"
+  },
+  {
+    "id": "heroes-rising-deku-speed-blitz",
+    "slug": "heroes-rising-deku-speed-blitz",
+    "title": "Heroes Rising Deku Speed Blitz",
+    "category": "3D Art",
+    "sizeKB": 352,
+    "releaseDate": "2024-07-11",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "Traced and painted still frame from one of my favorite moments from the 'My Hero: Heroes Rising' movie. Using iPad and Apple Pencil",
+    "tags": [],
+    "contentFile": "content/posts/heroes-rising-deku-speed-blitz.md",
+    "folder": "Artworks"
   }
 ]
