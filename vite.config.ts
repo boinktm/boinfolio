@@ -21,6 +21,8 @@ export const CONTENT_SECURITY_POLICY = [
   `media-src 'self' blob: ${DRIVE}`,
   `connect-src 'self' data: blob: ${DRIVE}`,
   "font-src 'self'",
+  // Inline YouTube players only; nothing else may be framed.
+  'frame-src https://www.youtube-nocookie.com https://www.youtube.com',
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",

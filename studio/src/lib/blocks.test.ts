@@ -70,3 +70,17 @@ describe('library', () => {
       .toBe('![a](drive:1AbCdEfGhIjKlMnOpQrSt/a.png) ![b](drive:1AbCdEfGhIjKlMnOpQrSt/a.png)');
   });
 });
+
+describe('youtube blocks', () => {
+  it('round-trips a YouTube player and its autoplay flag', () => {
+    const md = 'Intro\n\n<youtube id="dQw4w9WgXcQ"></youtube>\n\n<youtube id="abcdefghijk" autoplay="0"></youtube>\n';
+    const blocks = fromMarkdown(md);
+    expect(blocks.map(block => block.type)).toEqual(['text', 'youtube', 'youtube']);
+    expect(blocks[2]).toMatchObject({ videoId: 'abcdefghijk', autoplay: false });
+    expect(toMarkdown(blocks)).toBe(md);
+  });
+  it('leaves out a player with no video yet', () => {
+    expect(toMarkdown([makeBlock('youtube')])).toBe('');
+    expect(toMarkdown([makeBlock('youtube', 'https://youtu.be/dQw4w9WgXcQ')])).toBe('<youtube id="dQw4w9WgXcQ"></youtube>\n');
+  });
+});

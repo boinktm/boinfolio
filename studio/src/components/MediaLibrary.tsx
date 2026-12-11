@@ -48,7 +48,7 @@ export function MediaLibrary({ studio, target, onInsert, confirm, onSettings }: 
       </div>
     </header>
 
-    <div className="storage hud">
+    <div className="storage hud-panel">
       <div className="storage-row">
         <span className="storage-label">SITE FOLDER // GITHUB PAGES</span>
         <div className={`meter big ${percent > 80 ? 'hot' : ''}`} title={`${formatBytes(localBytes)} of ${formatBytes(PAGES_LIMIT_BYTES)}`}><span style={{ width: `${Math.max(percent, .5)}%` }} /></div>

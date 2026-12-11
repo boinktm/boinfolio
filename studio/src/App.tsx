@@ -6,6 +6,7 @@ import { MediaDock } from './components/MediaDock';
 import { MediaLibrary } from './components/MediaLibrary';
 import { MediaPicker } from './components/MediaPicker';
 import { SaveEditor } from './components/SaveEditor';
+import { SiteView } from './components/SiteView';
 import { Sidebar } from './components/Sidebar';
 import type { MediaBlockType } from './lib/blocks';
 import { SITE_URL, type ProjectSaveFile } from './lib/content';
@@ -34,6 +35,8 @@ function Shell() {
   const [mode, setModeState] = useState<EditMode>(() => (localStorage.getItem('studio-mode') === 'markdown' ? 'markdown' : 'visual'));
   const [picker, setPicker] = useState<PickRequest | null>(null);
   const [dock, setDock] = useState(() => localStorage.getItem('studio-dock') !== 'closed');
+  /** The save open in the site editor's Works window, if any. */
+  const [siteSave, setSiteSave] = useState<string | null>(null);
   const apis = useRef(new Map<string, ComposerApi>());
   const setMode = (next: EditMode) => { setModeState(next); localStorage.setItem('studio-mode', next); };
   const toggleDock = () => setDock(open => { localStorage.setItem('studio-dock', open ? 'closed' : 'open'); return !open; });
@@ -54,14 +57,18 @@ function Shell() {
   }, [active]);
 
   const targetSave = registry.find(save => save.id === lastSave) ?? null;
-  const activeSave = active?.startsWith('save:') ? registry.find(save => `save:${save.id}` === active) ?? null : null;
+  const activeSave = active?.startsWith('save:') ? registry.find(save => `save:${save.id}` === active) ?? null
+    : active === 'site' ? registry.find(save => save.id === siteSave) ?? null : null;
+  const showDock = dock && (Boolean(activeSave) || active === 'site');
 
   const insertInto = useCallback((id: string, refs: string[]) => {
     if (!refs.length) return;
+    // In the site editor the save is already open in the Works window.
+    if (active === 'site' && apis.current.has(id)) { apis.current.get(id)!.insert(refs); return; }
     openTab(`save:${id}`);
     // The editor may only just be mounting; give it a frame to register.
     requestAnimationFrame(() => requestAnimationFrame(() => apis.current.get(id)?.insert(refs)));
-  }, [openTab]);
+  }, [openTab, active]);
 
   // Files dropped from Explorer land on whatever drop zone is under the
   // cursor (a block slot, the 3D slot, a spot in the article). Anywhere else
@@ -178,6 +185,7 @@ function Shell() {
       <div className="brand"><img className="sigil" src={sealUrl} alt="" />Memory Card Studio</div>
       <div className="menu-actions">
         <button type="button" className="tool" onClick={() => setDialog('new')} title="New save (Ctrl+N)"><span className="glyph">＋</span>New save</button>
+        <button type="button" className="tool" onClick={() => openTab('site')} title="Edit the page as visitors see it"><span className="glyph">◉</span>Site</button>
         <button type="button" className="tool" onClick={() => openTab('media')}><span className="glyph">▦</span>Media</button>
         <button type="button" className={`tool ${studio.drive.connected ? 'is-on' : ''}`} onClick={() => setDialog('settings')} title={studio.drive.connected ? `Google Drive: ${studio.drive.email ?? 'connected'}` : 'Set up Google Drive storage'}>
           <span className="glyph">☁</span>{studio.drive.connected ? 'Drive on' : 'Drive off'}
@@ -193,7 +201,7 @@ function Shell() {
       </div>
     </header>
 
-    <div className={`body ${activeSave && dock ? 'with-dock' : ''}`}>
+    <div className={`body ${showDock ? 'with-dock' : ''}`}>
       <Sidebar studio={studio} onNew={() => setDialog('new')} />
       <main className="main">
         <div className="tabstrip" role="tablist">
@@ -227,11 +235,14 @@ function Shell() {
                 : <SaveEditor studio={studio} save={save} onApi={onApi} onPick={() => onPick(null, ref => insertInto(save.id, [ref]))} />}
             </div>;
           })}
+          {active === 'site' && <div className="tab-page site-page">
+            <SiteView studio={studio} onPick={onPick} onApi={onApi} onSelectSave={setSiteSave} dock={dock} onToggleDock={toggleDock} />
+          </div>}
           {active === 'media' && <MediaLibrary studio={studio} target={targetSave} confirm={confirm} onSettings={() => setDialog('settings')} onInsert={refs => targetSave && insertInto(targetSave.id, refs)} />}
           {active === 'changes' && <ChangesPanel studio={studio} confirm={confirm} onSettings={() => setDialog('settings')} />}
         </div>
       </main>
-      {activeSave && dock && <MediaDock studio={studio} save={activeSave} onInsert={refs => insertInto(activeSave.id, refs)} />}
+      {showDock && <MediaDock studio={studio} save={activeSave} onInsert={refs => activeSave && insertInto(activeSave.id, refs)} />}
     </div>
 
     <footer className="statusbar">
@@ -256,7 +267,7 @@ function Tab({ tab, studio, selected, onSelect, onClose }: {
   tab: TabId; studio: ReturnType<typeof useStudio>; selected: boolean; onSelect: () => void; onClose: () => void;
 }) {
   const save = tab.startsWith('save:') ? studio.registry.find(item => `save:${item.id}` === tab) : null;
-  const label = save ? save.title || 'Untitled save' : tab === 'media' ? 'Media library' : 'Changes & publish';
+  const label = save ? save.title || 'Untitled save' : tab === 'site' ? 'Site editor' : tab === 'media' ? 'Media library' : 'Changes & publish';
   return <div className={`tab ${selected ? 'selected' : ''}`} role="tab" aria-selected={selected}>
     <button type="button" className="tab-label" onClick={onSelect} onAuxClick={event => { if (event.button === 1) onClose(); }}>
       {save && <span className="save-chip small" style={{ '--chip': save.iconColor } as React.CSSProperties} aria-hidden="true" />}

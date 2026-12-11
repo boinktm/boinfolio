@@ -13,4 +13,10 @@ export interface ProjectSaveFile {
   /** Optional 3D file shown in the Works viewer: content/models/name.glb (also .gltf, .obj, .fbx, .stl). */
   modelUrl?: string;
   contentFile: string;
+  /** Folder the save is filed under (one of hud.json's folders). Empty or missing: the root. */
+  folder?: string;
+  /** false hides the 3D viewer for this save. Missing means shown. */
+  showModel?: boolean;
+  /** A YouTube video id shown (and autoplayed, muted) at the top of the save. */
+  youtube?: string;
 }

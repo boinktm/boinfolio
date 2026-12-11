@@ -27,3 +27,8 @@ input[type=range] { accent-color: #8fcae1; min-width: 0; flex: 1; height: 3px; }
 .error { color: #ffc6a8; line-height: 1.6; }
 .configuration-unlock { margin: 18px 24px 0; border: 1px solid #8ebbd466; padding: 9px 14px; color: #def3ff; background: #2d5c8055; border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* The page is one full-window container; the HUD sizes itself with container units
+   (cqw/cqh) so Memory Card Studio can show the very same page inside its editor. */
+html, body, #root { height: 100%; background: #02040c; }
+body { overflow: hidden; }
+#root { container: site / size; }

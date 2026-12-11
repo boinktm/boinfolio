@@ -79,7 +79,7 @@ export function SaveEditor({ studio, save, onApi, onPick }: {
 
   return <section className="editor">
     <div className={`workbench ${layout}`}>
-      {layout !== 'preview' && <div className="write-pane hud">
+      {layout !== 'preview' && <div className="write-pane hud-panel">
         <div className="format-bar" role="toolbar" aria-label="Formatting">
           <button type="button" title="Heading 1 (Ctrl+Alt+1)" onClick={() => edit((v, s, e) => setHeading(v, s, e, 1))}>H1</button>
           <button type="button" title="Heading 2 (Ctrl+Alt+2)" onClick={() => edit((v, s, e) => setHeading(v, s, e, 2))}>H2</button>
@@ -117,7 +117,7 @@ export function SaveEditor({ studio, save, onApi, onPick }: {
           {issues.length > 8 && <li>…and {issues.length - 8} more.</li>}
         </ul>}
       </div>}
-      {layout !== 'write' && <div className="preview-pane hud">
+      {layout !== 'write' && <div className="preview-pane hud-panel">
         {layout === 'preview' && <div className="format-bar"><span className="seg-spacer" /><div className="segmented" role="group" aria-label="Layout">
           {(['write', 'split', 'preview'] as const).map(mode => <button key={mode} type="button" aria-pressed={layout === mode} onClick={() => setLayout(mode)}>
             {mode === 'write' ? 'Write' : mode === 'split' ? 'Split' : 'Preview'}

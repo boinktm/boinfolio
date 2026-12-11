@@ -62,7 +62,7 @@ export function ChangesPanel({ studio, onSettings, confirm }: {
 
     {account && !account.canPush && <p className="warning">This token can read but not publish. In GitHub, give it <b>Contents: Read and write</b> on boinktm/boinkfolio.</p>}
 
-    {deploy && <div className={`deploy hud ${deploy.state}`}>
+    {deploy && <div className={`deploy hud-panel ${deploy.state}`}>
       <span className="led" aria-hidden="true" />
       <span>{deploy.state === 'waiting' ? 'Published. Waiting for GitHub Pages to start…'
         : deploy.state === 'running' ? 'Building the live site…'
@@ -87,7 +87,7 @@ export function ChangesPanel({ studio, onSettings, confirm }: {
 
     {incoming.length > 0 && <ChangeGroup title="Newer on GitHub" note="Get latest brings these into the site folder. Your own edits stay." studio={studio} items={incoming} />}
 
-    <div className="publish-box hud">
+    <div className="publish-box hud-panel">
       <label>Description <input value={message} placeholder={suggested || 'What changed?'} onChange={event => setMessage(event.target.value)} /></label>
       <button type="button" className="start-button" disabled={!!busy || !outgoing.length || conflicts.length > 0 || account?.canPush === false}
         onClick={async () => { await publish(message || suggested); setMessage(''); }}>

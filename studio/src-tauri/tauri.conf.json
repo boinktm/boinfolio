@@ -22,7 +22,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' asset: http://asset.localhost data: blob: https://www.googleapis.com https://drive.usercontent.google.com https://*.googleusercontent.com; media-src 'self' asset: http://asset.localhost blob: https://www.googleapis.com https://drive.usercontent.google.com https://*.googleusercontent.com; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost blob: data: https://api.github.com https://www.googleapis.com https://drive.usercontent.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' asset: http://asset.localhost data: blob: https://www.googleapis.com https://drive.usercontent.google.com https://*.googleusercontent.com; media-src 'self' asset: http://asset.localhost blob: https://www.googleapis.com https://drive.usercontent.google.com https://*.googleusercontent.com; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost blob: data: https://api.github.com https://www.googleapis.com https://drive.usercontent.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
       "assetProtocol": {
         "enable": true,
         "scope": []

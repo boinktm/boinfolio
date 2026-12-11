@@ -27,6 +27,8 @@ export const POSTS_DIR = `${CONTENT_DIR}/posts`;
 export const SITE_CONFIG_PATH = `${CONTENT_DIR}/site.json`;
 /** The Drive files in the media library (local files are listed from disk). */
 export const LIBRARY_PATH = `${CONTENT_DIR}/library.json`;
+/** The site's wording, fonts, folders, In Progress table and globe. */
+export const HUD_PATH = `${CONTENT_DIR}/hud.json`;
 
 /** GitHub Pages refuses to publish a site over 1 GB. */
 export const PAGES_LIMIT_BYTES = 1024 ** 3;

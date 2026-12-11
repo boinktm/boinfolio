@@ -4,15 +4,18 @@
  * renderMarkdown(toMarkdown(fromMarkdown(md))) === renderMarkdown(md).
  */
 import { ANY_REF, parseMediaRef } from '../../../src/content/media';
+import { youtubeId } from '../../../src/content/hud';
 
 export type MediaBlockType = 'image' | 'video' | 'audio' | 'model';
-export type BlockType = 'heading' | 'text' | MediaBlockType;
+export type BlockType = 'heading' | 'text' | MediaBlockType | 'youtube';
 
 export type Block =
   | { id: string; type: 'heading'; level: 1 | 2 | 3; text: string }
   | { id: string; type: 'text'; text: string }
   | { id: string; type: 'image'; src: string; alt: string }
-  | { id: string; type: 'video' | 'audio' | 'model'; src: string };
+  | { id: string; type: 'video' | 'audio' | 'model'; src: string }
+  /** An inline YouTube player; autoplay starts it muted when the page opens. */
+  | { id: string; type: 'youtube'; videoId: string; autoplay: boolean };
 
 export const MEDIA_BLOCKS: readonly MediaBlockType[] = ['image', 'video', 'audio', 'model'];
 export const isMediaBlock = (block: Block): block is Extract<Block, { src: string }> => MEDIA_BLOCKS.includes(block.type as MediaBlockType);
@@ -22,6 +25,7 @@ export const blockId = () => `b${Date.now().toString(36)}${(counter++).toString(
 
 const REF = `(?:/content/media/[A-Za-z0-9._-]+|drive:[A-Za-z0-9_-]{10,200}(?:/[A-Za-z0-9._-]+)?)`;
 const MEDIA_LINE = new RegExp(`^<(video|audio|model)\\s+src="(${REF})"(?:\\s+controls)?\\s*>\\s*</\\1>\\s*$`, 'i');
+const YOUTUBE_LINE = /^<youtube\s+id="([A-Za-z0-9_-]{11})"(?:\s+autoplay="([01])")?\s*>\s*<\/youtube>\s*$/i;
 const IMAGE_ONLY = new RegExp(`^!\\[([^\\]]*)\\]\\((${REF})\\)$`);
 
 export function fromMarkdown(markdown: string): Block[] {
@@ -36,6 +40,12 @@ export function fromMarkdown(markdown: string): Block[] {
     paragraph = [];
   };
   for (const line of markdown.replace(/\r\n/g, '\n').split('\n')) {
+    const video = YOUTUBE_LINE.exec(line.trim());
+    if (video?.[1]) {
+      flush();
+      blocks.push({ id: blockId(), type: 'youtube', videoId: video[1], autoplay: video[2] !== '0' });
+      continue;
+    }
     const media = MEDIA_LINE.exec(line.trim());
     if (media?.[1] && media[2]) {
       flush();
@@ -64,13 +74,15 @@ export function blockToMarkdown(block: Block): string {
     case 'video': return `<video src="${block.src}" controls></video>`;
     case 'audio': return `<audio src="${block.src}" controls></audio>`;
     case 'model': return `<model src="${block.src}"></model>`;
+    case 'youtube': return `<youtube id="${block.videoId}"${block.autoplay ? '' : ' autoplay="0"'}></youtube>`;
   }
 }
 
 export function toMarkdown(blocks: readonly Block[]): string {
   const parts = blocks
     // Empty placeholders stay in the editor but are not written to the article.
-    .filter(block => (isMediaBlock(block) ? Boolean(parseMediaRef(block.src)) : block.text.trim() !== ''))
+    .filter(block => (block.type === 'youtube' ? Boolean(youtubeId(block.videoId))
+      : isMediaBlock(block) ? Boolean(parseMediaRef(block.src)) : block.text.trim() !== ''))
     .map(blockToMarkdown)
     .filter(Boolean);
   return parts.length ? `${parts.join('\n\n')}\n` : '';
@@ -81,6 +93,7 @@ export function makeBlock(type: BlockType, src = ''): Block {
   const id = blockId();
   if (type === 'heading') return { id, type, level: 2, text: '' };
   if (type === 'text') return { id, type, text: '' };
+  if (type === 'youtube') return { id, type, videoId: youtubeId(src) ?? '', autoplay: true };
   if (type === 'image') return { id, type, src, alt: altFromRef(src) };
   return { id, type, src };
 }

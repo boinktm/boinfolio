@@ -74,6 +74,18 @@ export function resolveMediaUrl(ref: string, config: SiteConfig = {}, base?: str
   return driveUrl(parsed.id, config.driveApiKey);
 }
 
+/**
+ * The embed address for a YouTube video. Autoplay has to start muted (browsers
+ * block autoplay with sound); visitors unmute with the player's own button.
+ * youtube-nocookie.com keeps YouTube from setting tracking cookies until play.
+ */
+export function youtubeEmbedUrl(id: string, autoplay = true): string {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return '';
+  const params = new URLSearchParams({ rel: '0', playsinline: '1', modestbranding: '1' });
+  if (autoplay) { params.set('autoplay', '1'); params.set('mute', '1'); }
+  return `https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`;
+}
+
 /** Pull a Drive file id out of anything a user might paste: share links, open links, raw ids. */
 export function driveIdFromInput(input: string): string | null {
   const text = input.trim();

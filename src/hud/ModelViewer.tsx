@@ -22,9 +22,10 @@ export const MODEL_EXTENSIONS = ['glb', 'gltf', 'obj', 'fbx', 'stl'] as const;
  * ("content/media/x.glb", "drive:<id>/x.glb") or a full https:// URL.
  * Returns the URL to load and the file extension, which picks the loader.
  */
-export function resolveModelUrl(modelUrl: string, config: SiteConfig = {}): { url: string; ext: string } | null {
-  const ref = parseMediaRef(modelUrl.replace(/^\.?\//, ''));
-  if (ref) return { url: resolveMediaUrl(modelUrl.replace(/^\.?\//, ''), config) ?? '', ext: extensionOf(ref.name) || 'glb' };
+export function resolveModelUrl(modelUrl: string, config: SiteConfig = {}, resolve?: (ref: string) => string | null): { url: string; ext: string } | null {
+  const clean = modelUrl.replace(/^\.?\//, '');
+  const ref = parseMediaRef(clean);
+  if (ref) return { url: (resolve ? resolve(clean) : resolveMediaUrl(clean, config)) ?? '', ext: extensionOf(ref.name) || 'glb' };
   if (/^https:\/\//i.test(modelUrl)) return { url: modelUrl, ext: extensionOf(modelUrl.split(/[?#]/)[0]!) || 'glb' };
   if (/^[A-Za-z0-9._/-]+$/.test(modelUrl) && !modelUrl.includes('..')) {
     return { url: withBaseUrl(`/${modelUrl.replace(/^\.?\//, '')}`), ext: extensionOf(modelUrl) || 'glb' };
@@ -32,7 +33,7 @@ export function resolveModelUrl(modelUrl: string, config: SiteConfig = {}): { ur
   return null;
 }
 
-function useModel(url: string, ext: string): THREE.Object3D {
+export function useModel(url: string, ext: string): THREE.Object3D {
   if (ext === 'obj') return useLoader(OBJLoader, url);
   if (ext === 'fbx') return useLoader(FBXLoader, url);
   if (ext === 'stl') {
@@ -74,7 +75,7 @@ function Loading() {
   return <Html center><div className="viewer-loading">LOADING MESH // {Math.round(progress)}%</div></Html>;
 }
 
-class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode; resetKey: string }, { failed: boolean }> {
+export class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode; resetKey: string }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidUpdate(previous: { resetKey: string }) { if (previous.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false }); }
@@ -88,8 +89,8 @@ function Rig({ resetToken, controls }: { resetToken: number; controls: RefObject
 }
 
 /** The project's hero viewer in the Works panel. */
-export function ModelViewer({ project, animate, config }: { project: ProjectSaveFile; animate: boolean; config?: SiteConfig }) {
-  const resolved = project.modelUrl ? resolveModelUrl(project.modelUrl, config) : null;
+export function ModelViewer({ project, animate, config, resolve }: { project: ProjectSaveFile; animate: boolean; config?: SiteConfig; resolve?: (ref: string) => string | null }) {
+  const resolved = project.modelUrl ? resolveModelUrl(project.modelUrl, config, resolve) : null;
   return <OrbitViewer url={resolved?.url ?? ''} ext={resolved?.ext ?? 'glb'} color={project.iconColor || '#c8ff2e'} shape={project.iconModel} animate={animate} />;
 }
 

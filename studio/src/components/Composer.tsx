@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { renderMarkdown } from '../../../src/content/renderMarkdown';
-import { extensionOf, parseMediaRef } from '../../../src/content/media';
+import { extensionOf, parseMediaRef, youtubeEmbedUrl } from '../../../src/content/media';
+import { youtubeId } from '../../../src/content/hud';
 import { altFromRef, blockToMarkdown, fromMarkdown, isMediaBlock, makeBlock, moveBlock, toMarkdown, type Block, type BlockType, type MediaBlockType } from '../lib/blocks';
 import { CATEGORIES, modelRefOf, modelUrlFor, type Category, type ProjectSaveFile } from '../lib/content';
 import { useDnd, useDropZone, type DragPayload } from '../lib/dnd';
@@ -9,9 +10,9 @@ import type { Studio } from '../useStudio';
 import { ModelPreview } from './ModelPreview';
 
 export const BLOCK_LABEL: Record<BlockType, string> = {
-  heading: 'Heading', text: 'Text', image: 'Image', video: 'Video', audio: 'Audio', model: '3D model',
+  heading: 'Heading', text: 'Text', image: 'Image', video: 'Video', audio: 'Audio', model: '3D model', youtube: 'YouTube',
 };
-export const BLOCK_ICON: Record<BlockType, string> = { heading: 'H', text: '¶', image: '▣', video: '▶', audio: '♪', model: '◈' };
+export const BLOCK_ICON: Record<BlockType, string> = { heading: 'H', text: '¶', image: '▣', video: '▶', audio: '♪', model: '◈', youtube: '▷' };
 const KIND_TO_BLOCK: Record<string, MediaBlockType> = { image: 'image', video: 'video', audio: 'audio', model: 'model' };
 
 const codeName = (title: string, index: number) =>
@@ -147,7 +148,7 @@ export function Composer({ studio, save, index, total, onPick, onApi }: {
     <div className="composer-bar">
       <button type="button" className="xp-button subtle" title="Undo (structure and text)" onClick={() => step('undo')}>↶ Undo</button>
       <button type="button" className="xp-button subtle" title="Redo" onClick={() => step('redo')}>↷ Redo</button>
-      <span className="composer-hint">Drag blocks by <b>⠿</b> to reorder · drop files or media tiles anywhere in the page</span>
+      <span className="composer-hint">Grab a block by the <b>⠿ strip on its left</b> and drag it up or down · drop files or media tiles anywhere in the page</span>
     </div>
     <div className="canvas-scroll" data-autoscroll>
       <article className="canvas works-detail">
@@ -160,7 +161,13 @@ export function Composer({ studio, save, index, total, onPick, onApi }: {
             </select>
           </label>
           <span className="sticker tone-bone">{String(index + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}</span>
-          {model && <span className="sticker tone-magenta">3D</span>}
+          {model && save.showModel !== false && <span className="sticker tone-magenta">3D</span>}
+          <label className="sticker tone-signal sticker-select" title="Folder on the site">
+            <select value={save.folder ?? ''} aria-label="Folder" onChange={event => studio.placeSave(save.id, event.target.value || null, Number.MAX_SAFE_INTEGER)}>
+              <option value="">NO FOLDER</option>
+              {studio.hud.folders.map(folder => <option key={folder} value={folder}>📁 {folder.toUpperCase()}</option>)}
+            </select>
+          </label>
         </div>
 
         <h3 className="code-name" title="Generated from the title, as the site shows it">{codeName(save.title || 'UNTITLED', index)}</h3>
@@ -172,7 +179,15 @@ export function Composer({ studio, save, index, total, onPick, onApi }: {
         <GrowingText className="works-summary edit" value={save.summary} placeholder="One or two lines that sum the project up." aria-label="Summary"
           onChange={event => updateSave(save.id, { summary: event.target.value })} />
 
-        <div className={`hero-slot ${dnd.over?.zone === `model:${save.id}` ? 'is-over' : ''}`} data-drop-zone={`model:${save.id}`} data-drop-accepts="media files" data-drop-media="model">
+        <FeaturedVideo value={save.youtube ?? ''} onChange={id => updateSave(save.id, { youtube: id || undefined })} />
+
+        <label className="switch-row" title="Hide or show the 3D viewer for this save on the site">
+          <input type="checkbox" checked={save.showModel !== false} onChange={event => updateSave(save.id, { showModel: event.target.checked ? undefined : false })} />
+          <span className="switch" aria-hidden="true" />
+          <span>3D viewer on the site: <b>{save.showModel !== false ? 'SHOWN' : 'HIDDEN'}</b></span>
+        </label>
+
+        <div className={`hero-slot ${dnd.over?.zone === `model:${save.id}` ? 'is-over' : ''} ${save.showModel === false ? 'is-off' : ''}`} data-drop-zone={`model:${save.id}`} data-drop-accepts="media files" data-drop-media="model">
           {model && modelUrl
             ? <ModelPreview url={modelUrl} ext={extensionOf(refName(model)) || 'glb'} color={color} shape={save.iconModel} />
             : <div className="hero-empty">
@@ -268,10 +283,10 @@ function BlockRow({ block, position, count, studio, color, focused, lifted, drop
 
   return <div className={`block-row type-${block.type} ${lifted ? 'is-lifted' : ''} ${focused ? 'is-focused' : ''}`} data-drop-index={position}>
     {dropBefore && <div className="drop-line" aria-hidden="true" />}
-    <div className="block-gutter">
-      <button type="button" className="drag-handle" aria-label={`Drag ${BLOCK_LABEL[block.type]} block`} title="Drag to move" onPointerDown={onDragStart}>⠿</button>
-      <span className="block-type">{BLOCK_ICON[block.type]}</span>
-    </div>
+    <button type="button" className="drag-handle" aria-label={`Drag ${BLOCK_LABEL[block.type]} block to move it`} title="Hold and drag to move this block" onPointerDown={onDragStart}>
+      <span className="grip" aria-hidden="true">⠿</span>
+      <span className="block-type" aria-hidden="true">{BLOCK_LABEL[block.type]}</span>
+    </button>
     <div className="block-body">
       {block.type === 'heading' && <input className={`heading-input level-${block.level}`} value={block.text} placeholder={`Heading ${block.level}`}
         onFocus={onFocus} onBlur={onBlur} autoFocus={focused} onChange={event => onChange({ text: event.target.value })}
@@ -287,6 +302,7 @@ function BlockRow({ block, position, count, studio, color, focused, lifted, drop
         : <div className="text-preview" role="button" tabIndex={0} onClick={onFocus} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); onFocus(); } }}
           dangerouslySetInnerHTML={{ __html: renderMarkdown(blockToMarkdown(block), { resolve: ref => studio.previewUrl(ref) }) }} />)}
 
+      {block.type === 'youtube' && <YouTubeBody block={block} onChange={onChange} />}
       {isMediaBlock(block) && <MediaBody block={block} studio={studio} color={color} onChange={onChange} onPick={onPick} />}
     </div>
     <div className="block-tools">
@@ -351,6 +367,40 @@ function MediaBody({ block, studio, color, onChange, onPick }: {
       <span className="media-source">{source} // {refName(block.src)}</span>
       <button type="button" className="chip-button" onClick={pick}>Replace</button>
     </div>
+  </div>;
+}
+
+/** A paste-a-link field for a YouTube video, with a (non-autoplaying) preview. */
+function YouTubeField({ value, onChange, label }: { value: string; onChange: (id: string) => void; label: string }) {
+  const [draft, setDraft] = useState(value ? `https://youtu.be/${value}` : '');
+  useEffect(() => { setDraft(value ? `https://youtu.be/${value}` : ''); }, [value]);
+  const parsed = youtubeId(draft);
+  return <div className="yt-field">
+    <input value={draft} placeholder="Paste a YouTube link (youtube.com/watch?v=…, youtu.be/…, Shorts)" aria-label={label}
+      onChange={event => { setDraft(event.target.value); const id = youtubeId(event.target.value); if (id || !event.target.value.trim()) onChange(id ?? ''); }} />
+    {draft.trim() && !parsed && <small className="error-text error">That does not look like a YouTube link.</small>}
+    {value && <button type="button" className="chip-button" onClick={() => { setDraft(''); onChange(''); }}>Remove</button>}
+  </div>;
+}
+
+function YouTubePreview({ id }: { id: string }) {
+  const src = youtubeEmbedUrl(id, false);
+  return src ? <div className="post-youtube"><iframe src={src} title="YouTube preview" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div> : null;
+}
+
+function FeaturedVideo({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  return <div className={`featured-video ${value ? 'has-video' : ''}`}>
+    <span className="field-label">FEATURED VIDEO <small>plays at the top of this save on the site, muted, as soon as it opens</small></span>
+    <YouTubeField value={value} onChange={onChange} label="Featured YouTube video" />
+    {value && <YouTubePreview id={value} />}
+  </div>;
+}
+
+function YouTubeBody({ block, onChange }: { block: Extract<Block, { type: 'youtube' }>; onChange: (change: Partial<Block>) => void }) {
+  return <div className="youtube-body">
+    <YouTubeField value={block.videoId} onChange={videoId => onChange({ videoId })} label="YouTube link" />
+    {block.videoId ? <YouTubePreview id={block.videoId} /> : <div className="media-slot"><span className="slot-icon">▷</span><span>Paste a YouTube link above</span></div>}
+    <label className="check-row"><input type="checkbox" checked={block.autoplay} onChange={event => onChange({ autoplay: event.target.checked })} /> Start playing (muted) when the page opens</label>
   </div>;
 }
 

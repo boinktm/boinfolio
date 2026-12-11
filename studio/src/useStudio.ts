@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { virtualSizeKB } from './lib/article';
 import { base64ToText, createBackend, gitBlobSha, type Backend, type DriveStatus, type FileEntry, type UploadSource, type WriteOp } from './lib/backend';
 import {
-  articlePath, contentFileFor, GITHUB_FILE_LIMIT, LIBRARY_PATH, LOCAL_WARN_BYTES, MEDIA_DIR, modelRefOf, modelUrlFor, newSave,
+  articlePath, contentFileFor, GITHUB_FILE_LIMIT, HUD_PATH, LIBRARY_PATH, LOCAL_WARN_BYTES, MEDIA_DIR, modelRefOf, modelUrlFor, newSave,
   parseRegistry, postPath, REGISTRY_PATH, serializeRegistry, SITE_CONFIG_PATH, type ProjectSaveFile,
 } from './lib/content';
 import { GitHub, GitHubError } from './lib/github';
@@ -10,9 +10,11 @@ import { libraryItems, mergeDrive, parseLibrary, replaceRef, safeDriveName, seri
 import { formatBytes, MEDIA_EXTENSIONS, refName, safeMediaName, uniqueSlug } from './lib/names';
 import { driveIdFromInput, driveRef, driveUrl, localRef, parseMediaRef, parseSiteConfig, type SiteConfig } from '../../src/content/media';
 import { refsIn } from './lib/blocks';
+import { emptyHud, parseHud, serializeHud, type HudContent } from '../../src/content/hud';
+import { addFolder, moveFolder, moveSaveTo, removeFolder, renameFolder } from './lib/folders';
 import { acceptLocal, acceptRemote, compare, INCOMING, OUTGOING, seedBase, type Change, type ShaMap } from './lib/sync';
 
-export type TabId = `save:${string}` | 'media' | 'changes';
+export type TabId = `save:${string}` | 'site' | 'media' | 'changes';
 export interface Notice { kind: 'info' | 'ok' | 'error'; text: string; link?: { label: string; url: string } }
 export interface Remote { head: string; tree: string; files: ShaMap; checkedAt: number }
 export interface Account { login: string; canPush: boolean }
@@ -53,6 +55,9 @@ export function useStudio() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [saving, setSaving] = useState(false);
   const [siteConfig, setSiteConfigState] = useState<SiteConfig>({});
+  const [hud, setHudState] = useState<HudContent>(emptyHud);
+  const hudRef = useRef(hud);
+  hudRef.current = hud;
   const [driveItems, setDriveItemsState] = useState<DriveItem[]>([]);
   const [drive, setDrive] = useState<DriveInfo>({ configured: false, clientId: null, connected: false, email: null });
   const [uploads, setUploads] = useState<Upload[]>([]);
@@ -138,6 +143,9 @@ export function useStudio() {
     }
     const config = has.has(SITE_CONFIG_PATH) ? await b.readText(r, SITE_CONFIG_PATH).then(text => parseSiteConfig(JSON.parse(text)), () => ({})) : {};
     setSiteConfigState(config);
+    const hudData = has.has(HUD_PATH) ? await b.readText(r, HUD_PATH).then(text => parseHud(JSON.parse(text)), () => emptyHud()) : emptyHud();
+    hudRef.current = hudData;
+    setHudState(hudData);
     const library = has.has(LIBRARY_PATH) ? await b.readText(r, LIBRARY_PATH).then(parseLibrary, () => []) : [];
     driveItemsRef.current = library;
     setDriveItemsState(library);
@@ -168,8 +176,8 @@ export function useStudio() {
       await reload(b, found);
       const saved = await b.tokenGet().catch(() => null);
       setToken(saved);
-      setActive('changes');
-      setTabs(['changes']);
+      setActive('site');
+      setTabs(['site', 'changes']);
     })().catch(error => say('error', fail(error)));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -190,8 +198,8 @@ export function useStudio() {
     setBaseState(stored ? JSON.parse(stored) as Record<string, string> : null);
     setRemote(null);
     await reload(backend, picked);
-    setTabs(['changes']);
-    setActive('changes');
+    setTabs(['site', 'changes']);
+    setActive('site');
   }, [backend, flush, reload, say]);
 
   const setBase = useCallback((next: Record<string, string>) => {
@@ -484,6 +492,46 @@ export function useStudio() {
     setRegistry(next);
   }, [setRegistry]);
 
+  // ------------------------------------------------------------ site wording, fonts, folders, In Progress, globe
+
+  /** Change hud.json. Takes the new value or a function of the current one. */
+  const setHud = useCallback((next: HudContent | ((current: HudContent) => HudContent)) => {
+    const value = typeof next === 'function' ? next(hudRef.current) : next;
+    hudRef.current = value;
+    setHudState(value);
+    queue({ path: HUD_PATH, text: serializeHud(value) });
+  }, [queue]);
+
+  const createFolder = useCallback((wanted: string) => {
+    const result = addFolder(hudRef.current.folders, wanted);
+    if (result.name && result.folders.length !== hudRef.current.folders.length) setHud(current => ({ ...current, folders: result.folders }));
+    return result.name;
+  }, [setHud]);
+
+  const renameFolderTo = useCallback((from: string, wanted: string) => {
+    const result = renameFolder(registryRef.current, hudRef.current.folders, from, wanted);
+    if (!result) { say('error', 'That folder name is empty or already used.'); return false; }
+    setHud(current => ({ ...current, folders: result.folders }));
+    if (result.list.some((save, index) => save !== registryRef.current[index])) setRegistry(result.list);
+    return true;
+  }, [setHud, setRegistry, say]);
+
+  const deleteFolder = useCallback((name: string) => {
+    const result = removeFolder(registryRef.current, hudRef.current.folders, name);
+    setHud(current => ({ ...current, folders: result.folders }));
+    if (result.list.some((save, index) => save !== registryRef.current[index])) setRegistry(result.list);
+  }, [setHud, setRegistry]);
+
+  const shiftFolder = useCallback((name: string, offset: number) => {
+    setHud(current => ({ ...current, folders: moveFolder(current.folders, name, offset) }));
+  }, [setHud]);
+
+  /** Put a save into a folder (null: the top level) at a position among that folder's saves. */
+  const placeSave = useCallback((id: string, folder: string | null, index: number) => {
+    const next = moveSaveTo(registryRef.current, hudRef.current.folders, id, folder, index);
+    if (next.some((save, i) => save !== registryRef.current[i])) setRegistry(next);
+  }, [setRegistry]);
+
   // ------------------------------------------------------------ site config and Drive
 
   const setSiteConfig = useCallback((patch: Partial<SiteConfig>) => {
@@ -588,8 +636,10 @@ export function useStudio() {
       const model = modelRefOf(save);
       if (model) add(model, `${save.title} (3D)`);
     }
+    if (hud.globe.model) add(hud.globe.model, 'Site globe');
+    for (const item of hud.progress) for (const ref of item.media) if (!ref.startsWith('youtube:')) add(ref, `${item.title} (In Progress)`);
     return map;
-  }, [registry, articles]);
+  }, [registry, articles, hud]);
 
   /** A URL Studio can show a media reference with, or null if it is missing. */
   const previewUrl = useCallback((ref: string): string | null => {
@@ -697,7 +747,14 @@ export function useStudio() {
     }
     const list = registryRef.current.map(save => (modelRefOf(save) === from ? { ...save, modelUrl: modelUrlFor(to) } : save));
     if (list.some((save, index) => save !== registryRef.current[index])) setRegistry(list);
-  }, [updateArticle, setRegistry]);
+    const current = hudRef.current;
+    const uses = current.globe.model === from || current.progress.some(item => item.media.includes(from));
+    if (uses) setHud({
+      ...current,
+      globe: current.globe.model === from ? { ...current.globe, model: to } : current.globe,
+      progress: current.progress.map(item => (item.media.includes(from) ? { ...item, media: item.media.map(ref => (ref === from ? to : ref)) } : item)),
+    });
+  }, [updateArticle, setRegistry, setHud]);
 
   /** Upload a file from the site folder to Drive, point everything at it, and remove the local copy. */
   const moveToDrive = useCallback(async (names: readonly string[]) => {
@@ -773,6 +830,7 @@ export function useStudio() {
     siteConfig, setSiteConfig, drive, refreshDrive, setDriveClient, connectDrive, driveAuthUrl, disconnectDrive, syncDrive,
     uploads, setUploads, storage, setStorage, importMedia, linkDriveFile, moveToDrive, library, usage, previewUrl,
     localBytes, driveBytes, driveItems,
+    hud, setHud, createFolder, renameFolderTo, deleteFolder, shiftFolder, placeSave,
   };
 }
 
