@@ -15,53 +15,7 @@
       "Music",
       "DaVinci Resolve"
     ],
-    "contentFile": "content/posts/seven-towers.md"
-  },
-  {
-    "id": "ocean-fog",
-    "slug": "ocean-fog",
-    "title": "Ocean Fog",
-    "category": "3D Art",
-    "sizeKB": 384,
-    "releaseDate": "2026-09-07",
-    "iconModel": "cube",
-    "iconColor": "#98b7ff",
-    "summary": "A procedural ocean of fog combining three noise layers, gentle vertex displacement, and distance haze. Motion respects the operating system’s accessibility preference.",
-    "tags": [
-      "GLSL",
-      "Procedural",
-      "Shaders"
-    ],
-    "contentFile": "content/posts/ocean-fog.md"
-  },
-  {
-    "id": "sound-system",
-    "slug": "sound-system",
-    "title": "Sound System",
-    "category": "Audio",
-    "sizeKB": 768,
-    "releaseDate": "2026-09-07",
-    "iconModel": "disc",
-    "iconColor": "#c2a1f7",
-    "summary": "An original synthesized ambient chord, resonant filter movement, and spatial interface chimes. Gesture unlock, voice limits, and tab suspension keep playback predictable.",
-    "tags": [
-      "Web Audio",
-      "Synthesis",
-      "Spatial"
-    ],
-    "contentFile": ""
-  },
-  {
-    "id": "luna-desktop",
-    "slug": "luna-desktop",
-    "title": "Luna Desktop",
-    "category": "Web",
-    "sizeKB": 64,
-    "releaseDate": "2026-09-08",
-    "iconModel": "custom",
-    "iconColor": "#92e3c1",
-    "summary": "A windowed desktop with draggable and resizable frames, a memory-card browser, and a docked taskbar. Keyboard window movement and responsive bounds keep every control within reach.",
-    "tags": [],
-    "contentFile": ""
+    "contentFile": "content/posts/seven-towers.md",
+    "folder": "Visualizers and Music Videos"
   }
 ]

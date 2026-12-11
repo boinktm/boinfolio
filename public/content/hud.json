@@ -1,1 +1,10 @@
-{}
+{
+  "folders": [
+    "Visualizers and Music Videos"
+  ],
+  "globe": {
+    "spin": 0.3,
+    "size": 118,
+    "tilt": -17
+  }
+}
