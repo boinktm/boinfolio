@@ -9,20 +9,49 @@ export const fallbackProjects: ProjectSaveFile[] = [
 
 export const projects = fallbackProjects;
 
-function isProject(value: unknown): value is ProjectSaveFile {
-  if (!value || typeof value !== 'object') return false;
+const CATEGORIES: readonly ProjectSaveFile['category'][] = ['GameDev', 'Web', '3D Art', 'Audio'];
+const ICONS: readonly ProjectSaveFile['iconModel'][] = ['cube', 'crystal', 'disc', 'custom'];
+const text = (value: unknown, fallback = '') => (typeof value === 'string' ? value : fallback);
+
+/**
+ * Accept a projects.json entry if it has the essentials and fill in the rest,
+ * so one hand-edited or half-written entry can never take the whole site down.
+ */
+export function normalizeProject(value: unknown): ProjectSaveFile | null {
+  if (!value || typeof value !== 'object') return null;
   const item = value as Record<string, unknown>;
-  return typeof item.id === 'string' && typeof item.title === 'string' && typeof item.slug === 'string'
-    && typeof item.sizeKB === 'number' && Array.isArray(item.tags);
+  const id = text(item.id).trim();
+  const title = text(item.title).trim();
+  if (!id || !title) return null;
+  const category = CATEGORIES.includes(item.category as never) ? item.category as ProjectSaveFile['category'] : '3D Art';
+  const iconModel = ICONS.includes(item.iconModel as never) ? item.iconModel as ProjectSaveFile['iconModel'] : 'crystal';
+  const date = text(item.releaseDate);
+  const project: ProjectSaveFile = {
+    id,
+    title,
+    slug: text(item.slug, id) || id,
+    category,
+    sizeKB: typeof item.sizeKB === 'number' && Number.isFinite(item.sizeKB) ? Math.max(0, item.sizeKB) : 64,
+    releaseDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '',
+    iconModel,
+    iconColor: /^#[0-9a-f]{3,8}$/i.test(text(item.iconColor)) ? text(item.iconColor) : '#5cc8ff',
+    summary: text(item.summary),
+    tags: Array.isArray(item.tags) ? item.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+    contentFile: text(item.contentFile),
+  };
+  if (typeof item.bannerUrl === 'string' && item.bannerUrl) project.bannerUrl = item.bannerUrl;
+  if (typeof item.modelUrl === 'string' && item.modelUrl) project.modelUrl = item.modelUrl;
+  return project;
 }
 
 export async function loadProjects(): Promise<ProjectSaveFile[]> {
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}content/projects.json`);
+    const response = await fetch(`${import.meta.env.BASE_URL}content/projects.json`, { cache: 'no-cache' });
     if (!response.ok) return fallbackProjects;
     const data: unknown = await response.json();
-    if (!Array.isArray(data) || !data.every(isProject)) return fallbackProjects;
-    return data;
+    if (!Array.isArray(data)) return fallbackProjects;
+    const list = data.map(normalizeProject).filter((item): item is ProjectSaveFile => item !== null);
+    return list.length ? list : fallbackProjects;
   } catch {
     return fallbackProjects;
   }

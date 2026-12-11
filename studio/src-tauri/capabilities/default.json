@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Memory Card Studio main window. Only the listed sites can be opened from the interface.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-message",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://boinktm.github.io/*" },
+        { "url": "https://github.com/*" },
+        { "url": "https://console.cloud.google.com/*" },
+        { "url": "https://drive.google.com/*" },
+        { "url": "https://myaccount.google.com/*" },
+        { "url": "http://127.0.0.1:5181/*" }
+      ]
+    }
+  ]
+}

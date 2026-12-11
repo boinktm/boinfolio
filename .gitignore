@@ -9,6 +9,14 @@ cms/node_modules/
 cms/dist/
 cms/src-tauri/target/
 cms/src-tauri/gen/schemas/
+studio/src-tauri/target/
+studio/src-tauri/gen/schemas/
+*.tsbuildinfo
+
+# Local snapshots taken before big changes
+_backup-before-studio-v2/
+_backup-ps2-design/
+.claude/
 *.exe
 *.dll
 

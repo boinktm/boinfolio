@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeWindow, constrainBounds, windowReducer } from './windowState';
+import { activeWindow, constrainBounds, saveProjectId, saveWindowId, windowReducer, windowTitle } from './windowState';
 import type { WindowState } from './windowState';
 import { storageStats } from '../data/projects';
 const initial = (): WindowState => ({ windows: [], viewport: { width: 1200, height: 760 } });
@@ -45,6 +45,19 @@ describe('window lifecycle', () => {
     state = windowReducer(state, { type: 'desktop' });
     expect(activeWindow(state)).toBe('memory');
     expect(state.windows.find(window => window.id === 'player')?.minimized).toBe(true);
+  });
+});
+describe('save windows', () => {
+  it('opens one cascaded, separately titled window per save and reuses an open one', () => {
+    let state = windowReducer(initial(), { type: 'open', id: saveWindowId('a'), title: 'Alpha' });
+    state = windowReducer(state, { type: 'open', id: saveWindowId('b'), title: 'Beta' });
+    state = windowReducer(state, { type: 'open', id: saveWindowId('a'), title: 'Alpha' });
+    expect(state.windows.map(window => window.id)).toEqual(['save:b', 'save:a']);
+    expect(state.windows.map(windowTitle)).toEqual(['Beta', 'Alpha']);
+    expect(state.windows[0]!.bounds.x).toBeGreaterThan(state.windows[1]!.bounds.x);
+    expect(saveProjectId(activeWindow(state)!)).toBe('a');
+    state = windowReducer(state, { type: 'close', id: saveWindowId('a') });
+    expect(activeWindow(state)).toBe('save:b');
   });
 });
 describe('virtual storage', () => {

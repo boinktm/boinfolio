@@ -10,5 +10,7 @@ export interface ProjectSaveFile {
   summary: string;
   tags: string[];
   bannerUrl?: string;
+  /** Optional 3D file shown in the Works viewer: content/models/name.glb (also .gltf, .obj, .fbx, .stl). */
+  modelUrl?: string;
   contentFile: string;
 }
