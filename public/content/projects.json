@@ -28,7 +28,11 @@
     "iconModel": "disc",
     "iconColor": "#06e1fe",
     "summary": "3D Piece - Price, Car, Walls, Signs, Trash, Rain, Rigging, Posing and Lighting in Blender 5.2 - Enhanced Via ComfyUI via Masking.",
-    "tags": [],
+    "tags": [
+      "BLENDER",
+      "COMFYUI",
+      "GEO NODES"
+    ],
     "contentFile": "content/posts/call-of-duty-they-forgot-prices-pickles.md",
     "folder": "Artworks"
   },
