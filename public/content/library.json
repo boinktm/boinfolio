@@ -3,42 +3,58 @@
   "note": "Google Drive files used by the site. Managed by Memory Card Studio.",
   "drive": [
     {
+      "id": "1_EG9S2hdLqvM9uqQZnqj1AcCcji8WEA7",
+      "name": "BvS-Material-V8.png",
+      "mimeType": "image/png",
+      "size": 2164151,
+      "createdTime": "2026-12-12T07:09:00.655Z",
+      "linked": true
+    },
+    {
+      "id": "1jP20q6_5yDsqyiw1Vjiiqxs-UtqAM9mV",
+      "name": "BvS-Viewport-v8.png",
+      "mimeType": "image/png",
+      "size": 1922923,
+      "createdTime": "2026-12-12T07:08:57.076Z",
+      "linked": true
+    },
+    {
       "id": "1rMRIQBvn-zy66xQ5uXHr_-9frZKc6NVJ",
       "name": "Doom-Multiversal-Throne-Material-View-Graybox.png",
-      "mimeType": "image/png",
       "size": 2688568,
+      "mimeType": "image/png",
       "createdTime": "2026-12-12T00:55:38.233Z",
       "linked": true
     },
     {
       "id": "1hudr7hlBxxtqIL9vYqK7M3nYnl0TkPa2",
       "name": "Doom-Multiversal-Throne-Solid-View-Graybox.png",
-      "mimeType": "image/png",
       "size": 2394563,
+      "mimeType": "image/png",
       "createdTime": "2026-12-12T00:55:33.457Z",
       "linked": true
     },
     {
       "id": "10utOUNaIpnLfrPzJVZJqztiquYAlqga1",
       "name": "price_burgertown_solid.jpg",
-      "mimeType": "image/jpeg",
       "size": 351369,
+      "mimeType": "image/jpeg",
       "createdTime": "2026-12-11T19:34:23.343Z",
       "linked": true
     },
     {
       "id": "1s6D3lrOkdhJen8HA9COpNSY_0KpwLRDQ",
       "name": "HY0WTKEXgAAM7Kf.jpg",
-      "mimeType": "image/jpeg",
       "size": 260175,
+      "mimeType": "image/jpeg",
       "createdTime": "2026-12-11T19:07:36.469Z",
       "linked": true
     },
     {
       "id": "1HdfjfYbxoeczZswwLlUOicshmIbKG5Z0",
       "name": "deku_drawing.jpg",
-      "mimeType": "image/jpeg",
       "size": 158944,
+      "mimeType": "image/jpeg",
       "createdTime": "2026-02-28T20:22:18.289Z",
       "linked": true
     }

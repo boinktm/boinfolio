@@ -1,4 +1,7 @@
 {
+  "text": {
+    "progress.intro": "Projects I am currently working on + In Progress details on completed projects."
+  },
   "folders": [
     "Visualizers and Music Videos",
     "Artworks"
@@ -25,7 +28,10 @@
       "progress": 45,
       "updated": "2026-12-12",
       "note": "",
-      "media": []
+      "media": [
+        "drive:1jP20q6_5yDsqyiw1Vjiiqxs-UtqAM9mV/BvS-Viewport-v8.png",
+        "drive:1_EG9S2hdLqvM9uqQZnqj1AcCcji8WEA7/BvS-Material-V8.png"
+      ]
     }
   ],
   "globe": {
