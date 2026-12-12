@@ -3,6 +3,22 @@
   "note": "Google Drive files used by the site. Managed by Memory Card Studio.",
   "drive": [
     {
+      "id": "1rMRIQBvn-zy66xQ5uXHr_-9frZKc6NVJ",
+      "name": "Doom-Multiversal-Throne-Material-View-Graybox.png",
+      "mimeType": "image/png",
+      "size": 2688568,
+      "createdTime": "2026-12-12T00:55:38.233Z",
+      "linked": true
+    },
+    {
+      "id": "1hudr7hlBxxtqIL9vYqK7M3nYnl0TkPa2",
+      "name": "Doom-Multiversal-Throne-Solid-View-Graybox.png",
+      "mimeType": "image/png",
+      "size": 2394563,
+      "createdTime": "2026-12-12T00:55:33.457Z",
+      "linked": true
+    },
+    {
       "id": "10utOUNaIpnLfrPzJVZJqztiquYAlqga1",
       "name": "price_burgertown_solid.jpg",
       "mimeType": "image/jpeg",

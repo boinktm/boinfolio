@@ -3,6 +3,21 @@
     "Visualizers and Music Videos",
     "Artworks"
   ],
+  "progress": [
+    {
+      "id": "wip-mxjoux5esy00",
+      "title": "Avengers Doomsday Multiversal Throne Render",
+      "type": "3D/2D",
+      "stage": "Detail Pass",
+      "progress": 90,
+      "updated": "2026-12-12",
+      "note": "Fun thing being done in Blender 5.2.5 and enhanced with ComfyUI",
+      "media": [
+        "drive:1hudr7hlBxxtqIL9vYqK7M3nYnl0TkPa2/Doom-Multiversal-Throne-Solid-View-Graybox.png",
+        "drive:1rMRIQBvn-zy66xQ5uXHr_-9frZKc6NVJ/Doom-Multiversal-Throne-Material-View-Graybox.png"
+      ]
+    }
+  ],
   "globe": {
     "spin": 0.3,
     "size": 118,
