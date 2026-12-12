@@ -1,6 +1,17 @@
 {
   "text": {
-    "progress.intro": "Projects I am currently working on + In Progress details on completed projects."
+    "progress.intro": "Projects I am currently working on + In Progress details on completed projects.",
+    "about.title": "Tyler S. / A.k.a BOINK",
+    "about.stat1.label": "Location",
+    "about.stat1.value": "EARTH // River Valley Ar.",
+    "about.stat3.value": "REAL-TIME 3D - AI Systems",
+    "about.role": "RENDER ARTIST | CREATIVE DEVELOPER | DJ",
+    "about.body": "My name is Tyler, I usually go by Boink or Stew. I am happily married to my beautiful wife and live in the River Valley Arkansas area, though I am always looking for work related to my endeavors. \n\nAs a child  I dreamed of not just my, but our moment in history. 12 years of American education, among many other lessons, taught me that every moment in history can be defined, whether good, whether bad. I would often look to the stars and ponder what our moment would be, and I will admit, anxiety drives those thoughts into adulthood today, but I reach out my hand to what I perceive as one of the greatest advancements in human history, and the absolute advancement of human knowledge.\n\nI'm not smart enough to solve to worlds problems, I'm not even smart enough to solve my own, but I am smart enough to perceive the moment. Many of the works presented on this website are ideas I never would would've nor could've had the resources to produce without the advent of unrestricted knowledge and direction."
+  },
+  "fonts": {
+    "display": "kode-mono",
+    "wide": "audiowide",
+    "mono": "jetbrains-mono"
   },
   "folders": [
     "Visualizers and Music Videos",
