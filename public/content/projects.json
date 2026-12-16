@@ -1,9 +1,48 @@
 [
   {
+    "id": "in-your-head-gjones-visualizer",
+    "slug": "in-your-head-gjones-visualizer",
+    "title": "IN YOUR HEAD (GJones Visualizer)",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "Scene and initial composition in Blender 5.2 | Secondary pass and final render in DaVinci Resolve.",
+    "tags": [
+      "Blender",
+      "geo nodes",
+      "davinci",
+      "dubstep",
+      "visualizer"
+    ],
+    "contentFile": "content/posts/in-your-head-gjones-visualizer.md",
+    "youtube": "7pgu-27GixA",
+    "folder": "Visualizers and Music Videos"
+  },
+  {
+    "id": "jump-out-da-house-5002seven",
+    "slug": "jump-out-da-house-5002seven",
+    "title": "JUMP OUT DA' HOUSE - 5002SEVEN",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "Ico sphere and geo manipulation using audio frequencies to power movement. Blender 3.6",
+    "tags": [
+      "Blender",
+      "visualizer"
+    ],
+    "contentFile": "content/posts/jump-out-da-house-5002seven.md",
+    "youtube": "PTJqp0G7Hks",
+    "folder": "Visualizers and Music Videos"
+  },
+  {
     "id": "seven-towers",
     "slug": "seven-towers",
     "title": "Mac 10 - Wireframed and Spunn'd",
-    "category": "3D Art",
+    "category": "Audio",
     "sizeKB": 1024,
     "releaseDate": "2026-09-07",
     "iconModel": "crystal",
@@ -12,12 +51,107 @@
     "tags": [
       "Blender",
       "Geometry Nodes",
-      "Music",
-      "DaVinci Resolve"
+      "DaVinci Resolve",
+      "visualizer"
     ],
     "contentFile": "content/posts/seven-towers.md",
     "folder": "Visualizers and Music Videos",
     "youtube": "0UehYLbc1J0"
+  },
+  {
+    "id": "1b-vaunt7",
+    "slug": "1b-vaunt7",
+    "title": "1B! - VAUNT7",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "3D Graphic for a close friend. Song Unreleased | Credit: Vaunt7 | Blender 5.2.5",
+    "tags": [],
+    "contentFile": "content/posts/1b-vaunt7.md",
+    "youtube": "WQETpmZSbEc",
+    "folder": "Visualizers and Music Videos"
+  },
+  {
+    "id": "summertime-breeze-hopper1k",
+    "slug": "summertime-breeze-hopper1k",
+    "title": "Summertime Breeze - Hopper1k",
+    "category": "Audio",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "Black Bass from Animal Cross: New Horizons | Blender 5.2.5",
+    "tags": [
+      "Blender",
+      "visualizer"
+    ],
+    "contentFile": "content/posts/summertime-breeze-hopper1k.md",
+    "youtube": "aoeY4CyrF-0",
+    "folder": "Visualizers and Music Videos"
+  },
+  {
+    "id": "avengers-doomsday-dooms-multiversal-throne",
+    "slug": "avengers-doomsday-dooms-multiversal-throne",
+    "title": "Avenger's Doomsday - Doom's Multiversal Throne",
+    "category": "3D Art",
+    "sizeKB": 864,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "Fortnite Porter for the character models | Rigged with Auto-Rig Pro | Scene Layout & Lighting in Blender | Final Adjustments in ComfyUI",
+    "tags": [
+      "Blender",
+      "comfyui",
+      "fortnite"
+    ],
+    "contentFile": "content/posts/avengers-doomsday-dooms-multiversal-throne.md",
+    "folder": "3D Art"
+  },
+  {
+    "id": "bakugo-idle-explosion",
+    "slug": "bakugo-idle-explosion",
+    "title": "Bakugo - Idle Explosion",
+    "category": "3D Art",
+    "sizeKB": 1120,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "Fun little idle scene, character model from One's Justice 2, animated and posed in Blender.",
+    "tags": [
+      "Blender"
+    ],
+    "contentFile": "content/posts/bakugo-idle-explosion.md",
+    "folder": "3D Art"
+  },
+  {
+    "id": "deku-dunks-on-shigaraki",
+    "slug": "deku-dunks-on-shigaraki",
+    "title": "Deku Dunks on Shigaraki",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "",
+    "tags": [],
+    "contentFile": "content/posts/deku-dunks-on-shigaraki.md",
+    "folder": "3D Art"
+  },
+  {
+    "id": "injustice-3-fan-art-1-bvs",
+    "slug": "injustice-3-fan-art-1-bvs",
+    "title": "Injustice 3 Fan Art #1 - BvS",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-12",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "",
+    "tags": [],
+    "contentFile": "content/posts/injustice-3-fan-art-1-bvs.md",
+    "folder": "3D Art"
   },
   {
     "id": "call-of-duty-they-forgot-prices-pickles",
@@ -35,7 +169,7 @@
       "GEO NODES"
     ],
     "contentFile": "content/posts/call-of-duty-they-forgot-prices-pickles.md",
-    "folder": "Artworks"
+    "folder": "3D Art"
   },
   {
     "id": "heroes-rising-deku-speed-blitz",
@@ -49,6 +183,63 @@
     "summary": "Traced and painted still frame from one of my favorite moments from the 'My Hero: Heroes Rising' movie. Using iPad and Apple Pencil",
     "tags": [],
     "contentFile": "content/posts/heroes-rising-deku-speed-blitz.md",
-    "folder": "Artworks"
+    "folder": "2D Art"
+  },
+  {
+    "id": "protocol-6x3",
+    "slug": "protocol-6x3",
+    "title": "Protocol 6x3",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "",
+    "tags": [],
+    "contentFile": "content/posts/protocol-6x3.md",
+    "folder": "Black Ops 3 Maps"
+  },
+  {
+    "id": "arkham-knight-survive-arkham-asylum",
+    "slug": "arkham-knight-survive-arkham-asylum",
+    "title": "Arkham Knight - Survive Arkham Asylum",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "",
+    "tags": [],
+    "contentFile": "content/posts/arkham-knight-survive-arkham-asylum.md",
+    "folder": "Black Ops 3 Maps"
+  },
+  {
+    "id": "the-ipz-zombies-map",
+    "slug": "the-ipz-zombies-map",
+    "title": "The IPZ (Zombies Map)",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "",
+    "tags": [],
+    "contentFile": "content/posts/the-ipz-zombies-map.md",
+    "folder": "Black Ops 3 Maps"
+  },
+  {
+    "id": "dew",
+    "slug": "dew",
+    "title": "Dew (WIP)",
+    "category": "3D Art",
+    "sizeKB": 64,
+    "releaseDate": "2026-12-15",
+    "iconModel": "disc",
+    "iconColor": "#06e1fe",
+    "summary": "First attempt at a liminal space style character short. | Condensation, Caustic and Void Simulations in Blender 5.2.5",
+    "tags": [],
+    "contentFile": "content/posts/dew.md",
+    "folder": "Short Films",
+    "youtube": "lzi3atPcf9M"
   }
 ]
