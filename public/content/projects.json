@@ -203,15 +203,20 @@
     "id": "arkham-knight-survive-arkham-asylum",
     "slug": "arkham-knight-survive-arkham-asylum",
     "title": "Arkham Knight - Survive Arkham Asylum",
-    "category": "3D Art",
-    "sizeKB": 64,
+    "category": "GameDev",
+    "sizeKB": 128,
     "releaseDate": "2026-12-15",
     "iconModel": "disc",
     "iconColor": "#06e1fe",
-    "summary": "",
-    "tags": [],
+    "summary": "Step into the fear toxin as Jason Todd and prepare for the upcoming events of Batman Arkham Knight",
+    "tags": [
+      "black ops 3",
+      "radiant",
+      "gamedev"
+    ],
     "contentFile": "content/posts/arkham-knight-survive-arkham-asylum.md",
-    "folder": "Black Ops 3 Maps"
+    "folder": "Black Ops 3 Maps",
+    "youtube": "jaGdYnelUAI"
   },
   {
     "id": "the-ipz-zombies-map",
